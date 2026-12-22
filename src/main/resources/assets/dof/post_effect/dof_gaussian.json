@@ -1,30 +1,86 @@
 {
   "targets": {
-    "swap": {}
+    "swap": {},
+    "result": {}
   },
   "passes": [
     {
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "dof:post/dof_gaussian",
       "inputs": [
-        {"sampler_name": "Diffuse",   "target": "minecraft:main"},
-        {"sampler_name": "MainDepth", "target": "minecraft:main", "use_depth_buffer": true}
+        {
+          "sampler_name": "Diffuse",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "MainDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        }
       ],
       "output": "swap",
       "uniforms": {
         "DofParamsUniforms": [
-          {"name": "viewWidth",    "type": "float", "value": 1920.0},
-          {"name": "viewHeight",   "type": "float", "value": 1080.0},
-          {"name": "hitDistance",  "type": "float", "value": 999.0},
-          {"name": "blurAmount",   "type": "float", "value": 0.0},
-          {"name": "projA",        "type": "float", "value": 0.0},
-          {"name": "projB",        "type": "float", "value": 0.0},
-          {"name": "passIndex",    "type": "int",   "value": 0},
-          {"name": "hitSizeX",     "type": "float", "value": 0.25},
-          {"name": "hitSizeY",     "type": "float", "value": 0.25},
-          {"name": "_pad0",        "type": "float", "value": 0.0},
-          {"name": "_pad1",        "type": "float", "value": 0.0},
-          {"name": "_pad2",        "type": "float", "value": 0.0}
+          {
+            "name": "viewWidth",
+            "type": "float",
+            "value": 1920.0
+          },
+          {
+            "name": "viewHeight",
+            "type": "float",
+            "value": 1080.0
+          },
+          {
+            "name": "hitDistance",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "blurAmount",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicRefDist",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "passIndex",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "nearPlane",
+            "type": "float",
+            "value": 0.05
+          },
+          {
+            "name": "farPlane",
+            "type": "float",
+            "value": 256.0
+          },
+          {
+            "name": "gaussianSamples",
+            "type": "int",
+            "value": 32
+          },
+          {
+            "name": "blurIntensity",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "nearBlur",
+            "type": "float",
+            "value": 0.0
+          }
         ]
       }
     },
@@ -32,24 +88,104 @@
       "vertex_shader": "minecraft:core/screenquad",
       "fragment_shader": "dof:post/dof_gaussian",
       "inputs": [
-        {"sampler_name": "Diffuse",   "target": "swap"},
-        {"sampler_name": "MainDepth", "target": "minecraft:main", "use_depth_buffer": true}
+        {
+          "sampler_name": "Diffuse",
+          "target": "swap"
+        },
+        {
+          "sampler_name": "MainDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        }
+      ],
+      "output": "result",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {
+            "name": "viewWidth",
+            "type": "float",
+            "value": 1920.0
+          },
+          {
+            "name": "viewHeight",
+            "type": "float",
+            "value": 1080.0
+          },
+          {
+            "name": "hitDistance",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "blurAmount",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicRefDist",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "passIndex",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "nearPlane",
+            "type": "float",
+            "value": 0.05
+          },
+          {
+            "name": "farPlane",
+            "type": "float",
+            "value": 256.0
+          },
+          {
+            "name": "gaussianSamples",
+            "type": "int",
+            "value": 32
+          },
+          {
+            "name": "blurIntensity",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "nearBlur",
+            "type": "float",
+            "value": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "result"
+        }
       ],
       "output": "minecraft:main",
       "uniforms": {
-        "DofParamsUniforms": [
-          {"name": "viewWidth",    "type": "float", "value": 1920.0},
-          {"name": "viewHeight",   "type": "float", "value": 1080.0},
-          {"name": "hitDistance",  "type": "float", "value": 999.0},
-          {"name": "blurAmount",   "type": "float", "value": 0.0},
-          {"name": "projA",        "type": "float", "value": 0.0},
-          {"name": "projB",        "type": "float", "value": 0.0},
-          {"name": "passIndex",    "type": "int",   "value": 0},
-          {"name": "hitSizeX",     "type": "float", "value": 0.25},
-          {"name": "hitSizeY",     "type": "float", "value": 0.25},
-          {"name": "_pad0",        "type": "float", "value": 0.0},
-          {"name": "_pad1",        "type": "float", "value": 0.0},
-          {"name": "_pad2",        "type": "float", "value": 0.0}
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
         ]
       }
     }

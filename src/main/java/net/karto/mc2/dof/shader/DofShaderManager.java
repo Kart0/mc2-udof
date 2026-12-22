@@ -42,6 +42,12 @@ public class DofShaderManager {
     private static final int    UBO_SIZE             = 48;
     private static final float  DOF_TRIGGER_DISTANCE = 5.0f;
     private static final float  ANGLE_SCALE          = 0.5f;
+    private static final float  NEAR_PLANE           = 0.05f; // el de GameRenderer.getProjectionMatrix
+
+    // Las velocidades de transición son el avance por frame a 120 FPS;
+    // smoothing() las convierte según el tiempo real transcurrido
+    private static final float REFERENCE_FPS     = 120.0f;
+    private static final float MAX_FRAME_SECONDS = 0.1f; // tras un tirón no salta de golpe
 
     private static final float SPEED_CUTOUT_MIN = 0.0012f;
     private static final float SPEED_CUTOUT_MAX = 0.0022f;
@@ -57,7 +63,8 @@ public class DofShaderManager {
     private static final Set<Identifier> EXCLUDED_BLOCKS = Set.of(
             Identifier.fromNamespaceAndPath("minecraft", "tall_grass"),
             Identifier.fromNamespaceAndPath("minecraft", "short_grass"),
-            Identifier.fromNamespaceAndPath("minecraft", "large_fern")
+            Identifier.fromNamespaceAndPath("minecraft", "large_fern"),
+            Identifier.fromNamespaceAndPath("minecraft", "fern")
     );
 
     public static float RECT_HALF_W = 0.4f;
@@ -69,10 +76,10 @@ public class DofShaderManager {
     private static final Identifier DOF_GAUSSIAN_ID =
             DepthOfFieldMod.id("dof_gaussian");
 
+    private static long    lastFrameNanos = 0L;
+    private static float   frameSeconds   = 0.0f;
     private static float   currentBlur   = 0.0f;
     private static float   hitDistance   = 999.0f;
-    private static float   hitSizeX      = 0.25f;
-    private static float   hitSizeY      = 0.25f;
     private static float smoothedTargetBlur = 0.0f;
     private static float smoothedEffectiveTrigger = DOF_TRIGGER_DISTANCE;
 
@@ -96,13 +103,13 @@ public class DofShaderManager {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
 
+        updateFrameTime();
+
         RECT_HALF_W = config.focusWidth;
         RECT_HALF_H = config.focusHeight;
 
         float   targetBlur = 0.0f;
         boolean isCutout   = false;
-        hitSizeX = 0.25f;
-        hitSizeY = 0.25f;
 
         CameraType cameraType = client.options.getCameraType();
         Camera     camera     = client.gameRenderer.getMainCamera();
@@ -121,7 +128,7 @@ public class DofShaderManager {
 
         smoothedEffectiveTrigger +=
                 (effectiveTrigger - smoothedEffectiveTrigger)
-                        * triggerLerpSpeed;
+                        * smoothing(triggerLerpSpeed);
 
 // ── Caso 3: tercera persona "front" ───────────────────────────────
         if (cameraType == CameraType.THIRD_PERSON_FRONT) {
@@ -141,8 +148,6 @@ public class DofShaderManager {
                         baseBlur / Math.max(zoomFactor, 0.1f));
             }
 
-            hitSizeX      = 0.25f;
-            hitSizeY      = 0.25f;
             applyBlurTransition(config, targetBlur, false, client, effectiveTrigger, cameraType);
             return;
         }
@@ -162,42 +167,16 @@ public class DofShaderManager {
         Vec3  closestHitPos = null;
         boolean useCameraRay = cameraType == CameraType.THIRD_PERSON_BACK;
         for (float[] offset : offsets) {
+            // Un bloque descartado no corta el rayo: detrás puede haber una entidad
             HitResult blockHit = raycastFromCenter(client, offset[0], offset[1], effectiveTrigger, useCameraRay);
-            if (blockHit != null && blockHit.getType() != HitResult.Type.MISS) {
-
-                float dist = (float) blockHit.getLocation()
+            if (blockHit instanceof BlockHitResult bhr
+                    && bhr.getType() != HitResult.Type.MISS
+                    && canFocusBlock(client, camera, bhr, useCameraRay)) {
+                float dist = (float) bhr.getLocation()
                         .distanceTo(client.player.getEyePosition());
-
-                if (useCameraRay) {
-                    float distHitFromCam = (float) blockHit.getLocation()
-                            .distanceTo(camera.position());
-
-                    float playerFromCam = (float) client.player.getEyePosition()
-                            .distanceTo(camera.position());
-
-                    if (distHitFromCam < playerFromCam * 0.9f)
-                        continue;
-                }
-
-                if (dist < closestHit && blockHit instanceof BlockHitResult bhr) {
-                    if (isBlockExcluded(client, bhr)) continue;
-
-                    // En tercera persona ignoramos cutouts que estén
-                    // entre la cámara y el jugador
-                    if (useCameraRay && isBlockCutout(client, bhr)) {
-                        float distHitFromCam = (float) blockHit.getLocation()
-                                .distanceTo(camera.position());
-
-                        float playerFromCam = (float) client.player.getEyePosition()
-                                .distanceTo(camera.position());
-
-                        if (distHitFromCam < playerFromCam)
-                            continue;
-                    }
-
+                if (dist < closestHit) {
                     closestHit    = dist;
-                    closestHitPos = blockHit.getLocation();
-                    updateHitSize(client, bhr, dist);
+                    closestHitPos = bhr.getLocation();
                     isCutout = isBlockCutout(client, bhr);
                 }
             }
@@ -222,14 +201,6 @@ public class DofShaderManager {
                 if (dist < closestHit) {
                     closestHit    = dist;
                     closestHitPos = entityHit.getLocation();
-                    AABB box = entityHit.getEntity().getBoundingBox();
-                    float d  = Math.max(dist, 0.1f);
-                    hitSizeX = Math.clamp(
-                            ((float)(box.maxX - box.minX) * 0.7f) / d * 0.5f,
-                            0.05f, 0.6f);
-                    hitSizeY = Math.clamp(
-                            ((float)(box.maxY - box.minY) * 0.7f) / d * 0.5f,
-                            0.05f, 0.6f);
                     isCutout = false;
                 }
             }
@@ -267,10 +238,25 @@ public class DofShaderManager {
         float blurLerpSpeed = 0.12f;
 
         smoothedTargetBlur +=
-                (targetBlur - smoothedTargetBlur) * blurLerpSpeed;
+                (targetBlur - smoothedTargetBlur) * smoothing(blurLerpSpeed);
 
         applyBlurTransition(config, smoothedTargetBlur, isCutout,
                 client, effectiveTrigger, cameraType);
+    }
+
+    // ── Tiempo real ───────────────────────────────────────────────────────
+
+    // Reloj real y no ticks: ni los FPS ni /tick cambian la velocidad
+    private static void updateFrameTime() {
+        long now = System.nanoTime();
+        frameSeconds = lastFrameNanos == 0L ? 0.0f
+                : Math.min((now - lastFrameNanos) / 1.0E9f, MAX_FRAME_SECONDS);
+        lastFrameNanos = now;
+    }
+
+    private static float smoothing(float speedAtReference) {
+        return 1.0f - (float) Math.pow(1.0f - speedAtReference,
+                frameSeconds * REFERENCE_FPS);
     }
 
     // ── Velocidad de transición + ejecución del shader ────────────────────
@@ -303,7 +289,7 @@ public class DofShaderManager {
             }
         }
 
-        currentBlur += (targetBlur - currentBlur) * smoothSpeed;
+        currentBlur += (targetBlur - currentBlur) * smoothing(smoothSpeed);
 
         // ── Cinematic Background ────────────────────────────────────────
         // Solo aplica en 3ra persona (trasera/frontal). El fondo mantiene
@@ -321,7 +307,8 @@ public class DofShaderManager {
                     : CINEMATIC_BASE_BLUR;
         }
         smoothedCinematicBlur +=
-                (targetCinematic - smoothedCinematicBlur) * CINEMATIC_LERP_SPEED;
+                (targetCinematic - smoothedCinematicBlur)
+                        * smoothing(CINEMATIC_LERP_SPEED);
 
         // Ya no podemos salir temprano solo mirando currentBlur — el blur
         // cinematográfico de fondo debe seguir renderizándose aunque no
@@ -349,6 +336,22 @@ public class DofShaderManager {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private static boolean canFocusBlock(Minecraft client, Camera camera,
+                                         BlockHitResult bhr, boolean useCameraRay) {
+        if (isBlockExcluded(client, bhr)) return false;
+        if (!useCameraRay) return true;
+
+        // En tercera persona ignoramos lo que esté entre la cámara y el
+        // jugador; los cutouts, hasta la altura misma del jugador
+        float hitFromCam = (float) bhr.getLocation()
+                .distanceTo(camera.position());
+        float playerFromCam = (float) client.player.getEyePosition()
+                .distanceTo(camera.position());
+        float limit = isBlockCutout(client, bhr)
+                ? playerFromCam : playerFromCam * 0.9f;
+        return hitFromCam >= limit;
     }
 
     private static boolean isBlockExcluded(Minecraft client, BlockHitResult bhr) {
@@ -504,27 +507,9 @@ public class DofShaderManager {
         }
     }
 
-    private static void updateHitSize(Minecraft client,
-                                      BlockHitResult bhr, float dist) {
-        if (client.level == null) return;
-        var shape = client.level.getBlockState(bhr.getBlockPos())
-                .getShape(client.level, bhr.getBlockPos());
-        if (shape.isEmpty()) return;
-        float d = Math.max(dist, 0.1f);
-        hitSizeX = Math.clamp(
-                (float)(shape.max(Direction.Axis.X)
-                        - shape.min(Direction.Axis.X)) * 0.7f / d * 0.5f,
-                0.05f, 0.6f);
-        hitSizeY = Math.clamp(
-                (float)(shape.max(Direction.Axis.Y)
-                        - shape.min(Direction.Axis.Y)) * 0.7f / d * 0.5f,
-                0.05f, 0.6f);
-    }
-
     // ── Estado público ────────────────────────────────────────────────────
 
     public static boolean isActive()    { return currentBlur > 0.05f; }
-    public static void    resetFocus()  { currentBlur = 0.0f; }
 
     // ── Gaussian ──────────────────────────────────────────────────────────
 
@@ -539,7 +524,7 @@ public class DofShaderManager {
                     ((PostPassAccessor) passes.get(i)).getCustomUniforms();
             GpuBuffer ubo = gaussianUBOs[i].get(chain, uniforms);
             try {
-                writeUBO(ubo, viewW, viewH, i);
+                writeUBO(client, ubo, viewW, viewH, i);
             } catch (RuntimeException e) {
                 if (gaussianUBOs[i].resetIfClosed(e)) return;
                 throw e;
@@ -550,7 +535,7 @@ public class DofShaderManager {
 
     // ── UBO ───────────────────────────────────────────────────────────────
 
-    private static void writeUBO(GpuBuffer ubo, float viewW, float viewH,
+    private static void writeUBO(Minecraft client, GpuBuffer ubo, float viewW, float viewH,
                                  int passIndex) {
         DofConfig config = DofConfigManager.getConfig();
         try (GpuBuffer.MappedView view = RenderSystem.getDevice()
@@ -563,8 +548,8 @@ public class DofShaderManager {
             b.putFloat(smoothedCinematicBlur);   // antes era projA = 0.0f
             b.putFloat(cinematicRefDistance);    // antes era projB = 0.0f
             b.putInt(passIndex);
-            b.putFloat(hitSizeX);
-            b.putFloat(hitSizeY);
+            b.putFloat(NEAR_PLANE);
+            b.putFloat(client.gameRenderer.getDepthFar());
             b.putInt(switch (config.quality) {
                 case PERFORMANCE -> config.kawaseIterations;
                 case QUALITY     -> config.bokehSamples;
@@ -589,8 +574,7 @@ public class DofShaderManager {
             return chain;
         } catch (Exception e) {
             if (loadErrorLogged.add("dof_gaussian"))
-                System.err.println("[MC2-DoF] Failed to load shader: "
-                        + e.getMessage());
+                DepthOfFieldMod.LOGGER.error("Failed to load the shader", e);
             return null;
         }
     }
@@ -602,8 +586,6 @@ public class DofShaderManager {
         loadErrorLogged.clear();
         currentBlur   = 0.0f;
         hitDistance   = 999.0f;
-        hitSizeX      = 0.25f;
-        hitSizeY      = 0.25f;
         smoothedTargetBlur = 0.0f;
         smoothedEffectiveTrigger = DOF_TRIGGER_DISTANCE;
         cinematicRefDistance = 999.0f;

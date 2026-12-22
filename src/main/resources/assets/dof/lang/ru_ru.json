@@ -1,7 +1,6 @@
 {
   "key.mc2dof.toggle": "Переключить глубину резкости",
   "key.mc2dof.open_config": "Открыть конфигурацию DoF",
-  "key.categories.mc2dof": "Глубина резкости",
   "config.mc2_dof.title": "MC2 - Глубина резкости",
   "config.mc2_dof.on": "ВКЛ",
   "config.mc2_dof.off": "ВЫКЛ",
@@ -28,7 +27,6 @@
   "config.mc2_dof.speed.glacial": "Ледниковый",
   "config.mc2_dof.speed.instant": "Мгновенный",
   "config.mc2_dof.speed.natural": "Естественный",
-  "config.mc2_dof.camera_raycast": "Фокус от камеры",
   "config.mc2_dof.focus_mode.cursor": "Фокус: Курсор",
   "config.mc2_dof.focus_mode.area": "Фокус: Область",
   "key.mc2dof.focus_mode": "Переключить режим фокуса",

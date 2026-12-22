@@ -11,8 +11,8 @@ layout(std140) uniform DofParamsUniforms {
     float cinematicBlur;
     float cinematicRefDist;
     int   passIndex;
-    float hitSizeX;
-    float hitSizeY;
+    float nearPlane;
+    float farPlane;
     int   gaussianSamples;
     float blurIntensity;
     float nearBlur;
@@ -23,9 +23,7 @@ out vec4 fragColor;
 
 float linearDepth(float rawDepth) {
     if (rawDepth <= 0.0001) return 500.0;
-    float near = 0.05;
-    float far  = 256.0;
-    return (near * far) / (far - rawDepth * (far - near));
+    return (nearPlane * farPlane) / (farPlane - rawDepth * (farPlane - nearPlane));
 }
 
 vec3 circularGaussianBlur(vec2 uv, float radius) {

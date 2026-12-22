@@ -10,6 +10,10 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.function.DoubleConsumer;
+import java.util.function.IntConsumer;
+import java.util.function.Supplier;
+
 public class DofConfigScreen extends Screen {
 
     private final Screen parent;
@@ -107,37 +111,15 @@ public class DofConfigScreen extends Screen {
         // ── Style + slider de samples ─────────────────────────────────────
         int blurStyleY = y;
 
-        gaussianSlider = makeSlider(cx + 60, blurStyleY,
-                (config.gaussianSamples - DofConfig.GAUSSIAN_MIN) / (double)(DofConfig.GAUSSIAN_MAX - DofConfig.GAUSSIAN_MIN),
-                v -> {
-                    int raw = DofConfig.GAUSSIAN_MIN + (int)(v * (DofConfig.GAUSSIAN_MAX - DofConfig.GAUSSIAN_MIN));
-                    config.gaussianSamples = Math.max(DofConfig.GAUSSIAN_MIN, (raw / 4) * 4);
-                    DofShaderManager.invalidate();
-                    return String.valueOf(config.gaussianSamples);
-                });
-        gaussianSlider.setTooltip(Tooltip.create(
-                Component.translatable("config.mc2_dof.samples_tooltip")));
-
-        kawaseSlider = makeSlider(cx + 60, blurStyleY,
-                (config.kawaseIterations - DofConfig.KAWASE_MIN) / (double)(DofConfig.KAWASE_MAX - DofConfig.KAWASE_MIN),
-                v -> {
-                    config.kawaseIterations = DofConfig.KAWASE_MIN + (int)(v * (DofConfig.KAWASE_MAX - DofConfig.KAWASE_MIN));
-                    DofShaderManager.invalidate();
-                    return String.valueOf(config.kawaseIterations);
-                });
-        kawaseSlider.setTooltip(Tooltip.create(
-                Component.translatable("config.mc2_dof.samples_tooltip")));
-
-        bokehSlider = makeSlider(cx + 60, blurStyleY,
-                (config.bokehSamples - DofConfig.BOKEH_MIN) / (double)(DofConfig.BOKEH_MAX - DofConfig.BOKEH_MIN),
-                v -> {
-                    int raw = DofConfig.BOKEH_MIN + (int)(v * (DofConfig.BOKEH_MAX - DofConfig.BOKEH_MIN));
-                    config.bokehSamples = Math.max(DofConfig.BOKEH_MIN, (raw / 4) * 4);
-                    DofShaderManager.invalidate();
-                    return String.valueOf(config.bokehSamples);
-                });
-        bokehSlider.setTooltip(Tooltip.create(
-                Component.translatable("config.mc2_dof.samples_tooltip")));
+        gaussianSlider = makeSamplesSlider(cx + 60, blurStyleY, config.gaussianSamples,
+                DofConfig.GAUSSIAN_MIN, DofConfig.GAUSSIAN_MAX, 4,
+                v -> config.gaussianSamples = v);
+        kawaseSlider = makeSamplesSlider(cx + 60, blurStyleY, config.kawaseIterations,
+                DofConfig.KAWASE_MIN, DofConfig.KAWASE_MAX, 1,
+                v -> config.kawaseIterations = v);
+        bokehSlider = makeSamplesSlider(cx + 60, blurStyleY, config.bokehSamples,
+                DofConfig.BOKEH_MIN, DofConfig.BOKEH_MAX, 4,
+                v -> config.bokehSamples = v);
 
         updateSliderVisibility();
         this.addRenderableWidget(gaussianSlider);
@@ -161,7 +143,6 @@ public class DofConfigScreen extends Screen {
                                 Component.translatable("config.mc2_dof.style"),
                                 (btn, val) -> {
                                     config.quality = val;
-                                    DofShaderManager.invalidate();
                                     updateSliderVisibility();
                                     updateStyleTooltip(btn, val);
                                 });
@@ -177,7 +158,6 @@ public class DofConfigScreen extends Screen {
                 Component.literal("↺"),
                 btn -> {
                     config.focusSpeedMultiplier = DEFAULT_SPEED_MULT;
-                    DofShaderManager.resetFocus();
                     this.minecraft.setScreen(new DofConfigScreen(parent));
                 }
         ).bounds(cx + 82, speedY, 18, 20).build();
@@ -185,7 +165,7 @@ public class DofConfigScreen extends Screen {
                 Math.abs(config.focusSpeedMultiplier - DEFAULT_SPEED_MULT)
                         > 0.05f;
 
-        AbstractSliderButton speedSlider = makeWideSlider(cx - 100, speedY,
+        AbstractSliderButton speedSlider = makeSlider(cx - 100, speedY, 178,
                 (config.focusSpeedMultiplier - 0.1f) / (4.0f - 0.1f),
                 v -> {
                     config.focusSpeedMultiplier =
@@ -193,10 +173,9 @@ public class DofConfigScreen extends Screen {
                     speedResetBtn.visible =
                             Math.abs(config.focusSpeedMultiplier
                                     - DEFAULT_SPEED_MULT) > 0.05f;
-                    DofShaderManager.resetFocus();
-                    return labelled("config.mc2_dof.focus_speed_label",
-                            speedLabel(config.focusSpeedMultiplier));
-                });
+                },
+                () -> labelled("config.mc2_dof.focus_speed_label",
+                        speedLabel(config.focusSpeedMultiplier)));
         speedSlider.setTooltip(Tooltip.create(
                 Component.translatable("config.mc2_dof.focus_speed_tooltip")));
 
@@ -218,19 +197,18 @@ public class DofConfigScreen extends Screen {
         intensityResetBtn.visible =
                 Math.abs(config.blurIntensity - DEFAULT_INTENSITY) > 0.005f;
 
-        AbstractSliderButton intensitySlider = makeWideSlider(
-                cx - 100, intensityY,
+        AbstractSliderButton intensitySlider = makeSlider(
+                cx - 100, intensityY, 178,
                 (config.blurIntensity - 0.5f),
                 v -> {
                     config.blurIntensity = 0.5f + (float)v;
                     intensityResetBtn.visible =
                             Math.abs(config.blurIntensity - DEFAULT_INTENSITY)
                                     > 0.005f;
-                    DofShaderManager.resetFocus();
-                    return labelled("config.mc2_dof.intensity_label",
-                            String.format("%d%%",
-                                    Math.round(config.blurIntensity * 100)));
-                });
+                },
+                () -> labelled("config.mc2_dof.intensity_label",
+                        String.format("%d%%",
+                                Math.round(config.blurIntensity * 100))));
         intensitySlider.setTooltip(Tooltip.create(
                 Component.translatable("config.mc2_dof.intensity_tooltip")));
 
@@ -277,41 +255,37 @@ public class DofConfigScreen extends Screen {
         topY = Math.max(0, (this.height - menuHeight) / 2);
     }
 
-    @FunctionalInterface
-    interface SliderApply {
-        String apply(double value);
-    }
-
-    private AbstractSliderButton makeSlider(int x, int y,
+    /** Un slider que solo cambia algo cuando el jugador lo mueve. */
+    private AbstractSliderButton makeSlider(int x, int y, int width,
                                             double initialValue,
-                                            SliderApply applyFn) {
-        return new AbstractSliderButton(x, y, 40, 20,
-                Component.literal(applyFn.apply(initialValue)),
-                initialValue) {
-            { updateMessage(); }
+                                            DoubleConsumer onChange,
+                                            Supplier<String> label) {
+        return new AbstractSliderButton(x, y, width, 20,
+                Component.literal(label.get()), initialValue) {
             @Override protected void updateMessage() {
-                setMessage(Component.literal(applyFn.apply(value)));
+                setMessage(Component.literal(label.get()));
             }
             @Override protected void applyValue() {
-                setMessage(Component.literal(applyFn.apply(value)));
+                onChange.accept(value);
             }
         };
     }
 
-    private AbstractSliderButton makeWideSlider(int x, int y,
-                                                double initialValue,
-                                                SliderApply applyFn) {
-        return new AbstractSliderButton(x, y, 178, 20,
-                Component.literal(applyFn.apply(initialValue)),
-                initialValue) {
-            { updateMessage(); }
-            @Override protected void updateMessage() {
-                setMessage(Component.literal(applyFn.apply(value)));
-            }
-            @Override protected void applyValue() {
-                setMessage(Component.literal(applyFn.apply(value)));
-            }
-        };
+    private AbstractSliderButton makeSamplesSlider(int x, int y, int current,
+                                                   int min, int max, int step,
+                                                   IntConsumer onChange) {
+        int[] samples = {current};
+        AbstractSliderButton slider = makeSlider(x, y, 40,
+                (current - min) / (double) (max - min),
+                v -> {
+                    int raw = min + (int) (v * (max - min));
+                    samples[0] = Math.max(min, raw / step * step);
+                    onChange.accept(samples[0]);
+                },
+                () -> String.valueOf(samples[0]));
+        slider.setTooltip(Tooltip.create(
+                Component.translatable("config.mc2_dof.samples_tooltip")));
+        return slider;
     }
 
     private void updateStyleTooltip(CycleButton<DofConfig.DofQuality> btn,
