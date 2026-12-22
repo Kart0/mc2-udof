@@ -18,7 +18,7 @@
   "config.mc2_dof.focus_speed_tooltip": "Focus Speed",
   "config.mc2_dof.calibrate": "Calibrate Focus Area →",
   "config.mc2_dof.save": "Save & Close",
-  "config.mc2_dof.no_world_hint": "(Enter a world to calibrate)",
+  "config.mc2_dof.no_world_hint": "Only editable in-game",
   "config.mc2_dof.intensity_label": "Blur Intensity:",
   "config.mc2_dof.intensity_tooltip": "Blur Radius Intensity",
   "config.mc2_dof.focus_speed_label": "Focus Speed:",

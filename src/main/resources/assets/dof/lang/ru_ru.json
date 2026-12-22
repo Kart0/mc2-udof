@@ -18,7 +18,7 @@
   "config.mc2_dof.focus_speed_tooltip": "Скорость фокусировки",
   "config.mc2_dof.calibrate": "Калибровка области фокуса →",
   "config.mc2_dof.save": "Сохранить и закрыть",
-  "config.mc2_dof.no_world_hint": "(Войдите в мир для калибровки)",
+  "config.mc2_dof.no_world_hint": "Можно изменить только в игре",
   "config.mc2_dof.intensity_label": "Интенсивность размытия:",
   "config.mc2_dof.intensity_tooltip": "Интенсивность радиуса размытия",
   "config.mc2_dof.focus_speed_label": "Скорость фокусировки:",

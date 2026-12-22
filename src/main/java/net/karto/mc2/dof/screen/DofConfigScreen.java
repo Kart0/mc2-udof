@@ -3,7 +3,6 @@ package net.karto.mc2.dof.screen;
 import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 import net.karto.mc2.dof.shader.DofShaderManager;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -31,15 +30,11 @@ public class DofConfigScreen extends Screen {
     private static final int ROW_HEIGHT    = 20;
     private static final int MAX_ROW_STEP  = 28;
     private static final int SAVE_GAP      = 4;
-    private static final int MARGIN        = 20; // arriba deja sitio al título
+    private static final int MARGIN        = 20;
 
     private int topY;
     private int rowStep;
 
-    // Posiciones reales de cada fila, usadas también en render()
-    private int blurStyleY;
-    private int speedY;
-    private int intensityY;
 
     public DofConfigScreen(Screen parent) {
         super(Component.translatable("config.mc2_dof.title"));
@@ -110,7 +105,7 @@ public class DofConfigScreen extends Screen {
         y += rowStep;
 
         // ── Style + slider de samples ─────────────────────────────────────
-        blurStyleY = y;
+        int blurStyleY = y;
 
         gaussianSlider = makeSlider(cx + 60, blurStyleY,
                 (config.gaussianSamples - DofConfig.GAUSSIAN_MIN) / (double)(DofConfig.GAUSSIAN_MAX - DofConfig.GAUSSIAN_MIN),
@@ -176,7 +171,7 @@ public class DofConfigScreen extends Screen {
         y += rowStep;
 
         // ── Focus Speed Multiplier ────────────────────────────────────────
-        speedY = y;
+        int speedY = y;
 
         speedResetBtn = Button.builder(
                 Component.literal("↺"),
@@ -199,7 +194,8 @@ public class DofConfigScreen extends Screen {
                             Math.abs(config.focusSpeedMultiplier
                                     - DEFAULT_SPEED_MULT) > 0.05f;
                     DofShaderManager.resetFocus();
-                    return speedLabel(config.focusSpeedMultiplier);
+                    return labelled("config.mc2_dof.focus_speed_label",
+                            speedLabel(config.focusSpeedMultiplier));
                 });
         speedSlider.setTooltip(Tooltip.create(
                 Component.translatable("config.mc2_dof.focus_speed_tooltip")));
@@ -210,7 +206,7 @@ public class DofConfigScreen extends Screen {
         y += rowStep;
 
         // ── Blur Intensity ────────────────────────────────────────────────
-        intensityY = y;
+        int intensityY = y;
 
         Button intensityResetBtn = Button.builder(
                 Component.literal("↺"),
@@ -231,8 +227,9 @@ public class DofConfigScreen extends Screen {
                             Math.abs(config.blurIntensity - DEFAULT_INTENSITY)
                                     > 0.005f;
                     DofShaderManager.resetFocus();
-                    return String.format("%d%%",
-                            Math.round(config.blurIntensity * 100));
+                    return labelled("config.mc2_dof.intensity_label",
+                            String.format("%d%%",
+                                    Math.round(config.blurIntensity * 100)));
                 });
         intensitySlider.setTooltip(Tooltip.create(
                 Component.translatable("config.mc2_dof.intensity_tooltip")));
@@ -250,6 +247,10 @@ public class DofConfigScreen extends Screen {
                         new FocusCalibrationScreen(this))
         ).bounds(cx - 100, y, 200, 20).build();
         calibrateBtn.active = inWorld;
+        if (!inWorld) {
+            calibrateBtn.setTooltip(Tooltip.create(
+                    Component.translatable("config.mc2_dof.no_world_hint")));
+        }
         this.addRenderableWidget(calibrateBtn);
         y += rowStep + SAVE_GAP;
 
@@ -323,6 +324,10 @@ public class DofConfigScreen extends Screen {
         btn.setTooltip(Tooltip.create(Component.translatable(key)));
     }
 
+    private static String labelled(String labelKey, String value) {
+        return Component.translatable(labelKey).getString() + " " + value;
+    }
+
     private static String speedLabel(float mult) {
         String key;
         if (mult <= 0.15f) key = "config.mc2_dof.speed.glacial";
@@ -347,36 +352,5 @@ public class DofConfigScreen extends Screen {
     public void onClose() {
         DofConfigManager.saveConfig();
         this.minecraft.setScreen(parent);
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX,
-                       int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
-
-        int cx = this.width / 2;
-        graphics.drawCenteredString(font, this.title,
-                cx, topY - 16, 0xFFFFFF);
-
-        String sampleLabel = config.quality == DofConfig.DofQuality.PERFORMANCE
-                ? "Iter:" : "Samples:";
-        graphics.drawString(font,
-                Component.literal(sampleLabel),
-                cx + 58 - font.width(sampleLabel) - 2,
-                blurStyleY + 6, 0xAAAAAA);
-
-        graphics.drawString(font,
-                Component.translatable("config.mc2_dof.focus_speed_label"),
-                cx - 100, speedY - 10, 0xAAAAAA);
-
-        graphics.drawString(font,
-                Component.translatable("config.mc2_dof.intensity_label"),
-                cx - 100, intensityY - 10, 0xAAAAAA);
-
-        if (this.minecraft.level == null) {
-            graphics.drawCenteredString(font,
-                    Component.translatable("config.mc2_dof.no_world_hint"),
-                    cx, intensityY + rowStep + 6, 0xAAAAAA);
-        }
     }
 }

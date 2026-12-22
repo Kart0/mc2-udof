@@ -18,7 +18,7 @@
   "config.mc2_dof.focus_speed_tooltip": "Velocidad de enfoque",
   "config.mc2_dof.calibrate": "Calibrar área de enfoque →",
   "config.mc2_dof.save": "Guardar y cerrar",
-  "config.mc2_dof.no_world_hint": "(Entra a un mundo para calibrar)",
+  "config.mc2_dof.no_world_hint": "Solo editable dentro del juego",
   "config.mc2_dof.intensity_label": "Intensidad del desenfoque:",
   "config.mc2_dof.intensity_tooltip": "Intensidad del radio de desenfoque",
   "config.mc2_dof.focus_speed_label": "Velocidad de enfoque:",
