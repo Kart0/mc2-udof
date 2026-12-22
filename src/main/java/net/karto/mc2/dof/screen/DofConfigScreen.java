@@ -24,6 +24,18 @@ public class DofConfigScreen extends Screen {
     private AbstractSliderButton bokehSlider;
     private Button speedResetBtn;
 
+    // El menú completo tiene 9 filas, centradas en vertical. La separación
+    // se reduce cuando la pantalla es baja, para que "Save & Close" nunca quede fuera
+    // (Minecraft garantiza 240 px de alto salvo en ventanas diminutas).
+    private static final int ROW_COUNT     = 9;
+    private static final int ROW_HEIGHT    = 20;
+    private static final int MAX_ROW_STEP  = 28;
+    private static final int SAVE_GAP      = 4;
+    private static final int MARGIN        = 20; // arriba deja sitio al título
+
+    private int topY;
+    private int rowStep;
+
     // Posiciones reales de cada fila, usadas también en render()
     private int blurStyleY;
     private int speedY;
@@ -37,7 +49,8 @@ public class DofConfigScreen extends Screen {
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int y  = this.height / 8;
+        computeLayout();
+        int y  = topY;
 
         // ── Enable DoF ────────────────────────────────────────────────────
         this.addRenderableWidget(
@@ -52,7 +65,7 @@ public class DofConfigScreen extends Screen {
                             if (!val) DofShaderManager.invalidate();
                         })
         );
-        y += 28;
+        y += rowStep;
 
         // ── Near Blur ─────────────────────────────────────────────────────
         this.addRenderableWidget(
@@ -69,7 +82,7 @@ public class DofConfigScreen extends Screen {
                                 Component.translatable("config.mc2_dof.near_blur"),
                                 (btn, val) -> config.nearBlurMode = val)
         );
-        y += 28;
+        y += rowStep;
 
         // ── Cinematic Background ─────────────────────────────────────────
         CycleButton<Boolean> cinematicBtn = CycleButton.booleanBuilder(
@@ -82,7 +95,7 @@ public class DofConfigScreen extends Screen {
         cinematicBtn.setTooltip(Tooltip.create(
                 Component.translatable("config.mc2_dof.cinematic_background_tooltip")));
         this.addRenderableWidget(cinematicBtn);
-        y += 28;
+        y += rowStep;
 
         // ── Show Focus Objective ──────────────────────────────────────────
         this.addRenderableWidget(
@@ -94,7 +107,7 @@ public class DofConfigScreen extends Screen {
                         Component.translatable("config.mc2_dof.show_focus"),
                         (btn, val) -> config.showFocusRect = val)
         );
-        y += 28;
+        y += rowStep;
 
         // ── Style + slider de samples ─────────────────────────────────────
         blurStyleY = y;
@@ -160,7 +173,7 @@ public class DofConfigScreen extends Screen {
         updateStyleTooltip(styleButton, config.quality);
         this.addRenderableWidget(styleButton);
 
-        y += 28;
+        y += rowStep;
 
         // ── Focus Speed Multiplier ────────────────────────────────────────
         speedY = y;
@@ -194,7 +207,7 @@ public class DofConfigScreen extends Screen {
         this.addRenderableWidget(speedSlider);
         this.addRenderableWidget(speedResetBtn);
 
-        y += 28;
+        y += rowStep;
 
         // ── Blur Intensity ────────────────────────────────────────────────
         intensityY = y;
@@ -227,7 +240,7 @@ public class DofConfigScreen extends Screen {
         this.addRenderableWidget(intensitySlider);
         this.addRenderableWidget(intensityResetBtn);
 
-        y += 28;
+        y += rowStep;
 
         // ── Calibrate Focus Area ──────────────────────────────────────────
         boolean inWorld = this.minecraft.level != null;
@@ -238,7 +251,7 @@ public class DofConfigScreen extends Screen {
         ).bounds(cx - 100, y, 200, 20).build();
         calibrateBtn.active = inWorld;
         this.addRenderableWidget(calibrateBtn);
-        y += 32;
+        y += rowStep + SAVE_GAP;
 
         // ── Save & Close ──────────────────────────────────────────────────
         this.addRenderableWidget(Button.builder(
@@ -251,6 +264,17 @@ public class DofConfigScreen extends Screen {
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────
+
+    private void computeLayout() {
+        int steps     = ROW_COUNT - 1;
+        int fixed     = ROW_HEIGHT + SAVE_GAP;
+        int available = this.height - 2 * MARGIN;
+
+        rowStep = Math.clamp((available - fixed) / steps, ROW_HEIGHT, MAX_ROW_STEP);
+
+        int menuHeight = steps * rowStep + fixed;
+        topY = Math.max(0, (this.height - menuHeight) / 2);
+    }
 
     @FunctionalInterface
     interface SliderApply {
@@ -332,7 +356,7 @@ public class DofConfigScreen extends Screen {
 
         int cx = this.width / 2;
         graphics.drawCenteredString(font, this.title,
-                cx, this.height / 8 - 20, 0xFFFFFF);
+                cx, topY - 16, 0xFFFFFF);
 
         String sampleLabel = config.quality == DofConfig.DofQuality.PERFORMANCE
                 ? "Iter:" : "Samples:";
@@ -352,7 +376,7 @@ public class DofConfigScreen extends Screen {
         if (this.minecraft.level == null) {
             graphics.drawCenteredString(font,
                     Component.translatable("config.mc2_dof.no_world_hint"),
-                    cx, intensityY + 28 + 6, 0xAAAAAA);
+                    cx, intensityY + rowStep + 6, 0xAAAAAA);
         }
     }
 }
