@@ -25,6 +25,8 @@ public class DofConfigScreen extends Screen {
     private AbstractSliderButton gaussianSlider;
     private AbstractSliderButton kawaseSlider;
     private AbstractSliderButton bokehSlider;
+    private CycleButton<DofConfig.DofQuality> styleButton;
+    private CycleButton<DofConfig.BokehShape> shapeButton;
     private Button speedResetBtn;
 
     // El menú completo tiene 9 filas, centradas en vertical. La separación
@@ -35,6 +37,9 @@ public class DofConfigScreen extends Screen {
     private static final int MAX_ROW_STEP  = 28;
     private static final int SAVE_GAP      = 4;
     private static final int MARGIN        = 20;
+
+    private static final int STYLE_WIDTH       = 155;
+    private static final int STYLE_WIDTH_BOKEH = 90;
 
     private int topY;
     private int rowStep;
@@ -121,13 +126,12 @@ public class DofConfigScreen extends Screen {
                 DofConfig.BOKEH_MIN, DofConfig.BOKEH_MAX, 4,
                 v -> config.bokehSamples = v);
 
-        updateSliderVisibility();
         this.addRenderableWidget(gaussianSlider);
         this.addRenderableWidget(kawaseSlider);
         this.addRenderableWidget(bokehSlider);
 
         // Style — tooltip nativo con Performance/Balanced/Quality
-        CycleButton<DofConfig.DofQuality> styleButton =
+        styleButton =
                 CycleButton.<DofConfig.DofQuality>builder(
                                 q -> switch (q) {
                                     case PERFORMANCE -> Component.translatable(
@@ -139,15 +143,34 @@ public class DofConfigScreen extends Screen {
                                 },
                                 () -> config.quality
                         ).withValues(DofConfig.DofQuality.values())
-                        .create(cx - 100, blurStyleY, 155, 20,
+                        .create(cx - 100, blurStyleY, STYLE_WIDTH, 20,
                                 Component.translatable("config.mc2_dof.style"),
                                 (btn, val) -> {
                                     config.quality = val;
-                                    updateSliderVisibility();
+                                    updateStyleRow();
                                     updateStyleTooltip(btn, val);
                                 });
         updateStyleTooltip(styleButton, config.quality);
         this.addRenderableWidget(styleButton);
+
+        // Forma de las luces — solo con Bokeh, en el lugar que cede Style
+        shapeButton = CycleButton.<DofConfig.BokehShape>builder(
+                        shape -> switch (shape) {
+                            case CIRCULAR  -> Component.translatable(
+                                    "config.mc2_dof.shape.circle");
+                            case HEXAGONAL -> Component.translatable(
+                                    "config.mc2_dof.shape.hexagon");
+                        },
+                        () -> config.bokehShape
+                ).withValues(DofConfig.BokehShape.values())
+                .displayOnlyValue()
+                .create(cx - 5, blurStyleY, 60, 20,
+                        Component.translatable("config.mc2_dof.shape_tooltip"),
+                        (btn, val) -> config.bokehShape = val);
+        shapeButton.setTooltip(Tooltip.create(
+                Component.translatable("config.mc2_dof.shape_tooltip")));
+        this.addRenderableWidget(shapeButton);
+        updateStyleRow();
 
         y += rowStep;
 
@@ -312,14 +335,15 @@ public class DofConfigScreen extends Screen {
         return Component.translatable(key).getString();
     }
 
-    private void updateSliderVisibility() {
-        if (gaussianSlider == null) return;
+    private void updateStyleRow() {
+        boolean bokeh = config.quality == DofConfig.DofQuality.QUALITY;
+        styleButton.setWidth(bokeh ? STYLE_WIDTH_BOKEH : STYLE_WIDTH);
+        shapeButton.visible = bokeh;
         gaussianSlider.visible =
                 config.quality == DofConfig.DofQuality.BALANCED;
         kawaseSlider.visible   =
                 config.quality == DofConfig.DofQuality.PERFORMANCE;
-        bokehSlider.visible    =
-                config.quality == DofConfig.DofQuality.QUALITY;
+        bokehSlider.visible    = bokeh;
     }
 
     @Override

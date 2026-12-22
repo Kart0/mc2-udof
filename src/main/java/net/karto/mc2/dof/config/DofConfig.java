@@ -27,6 +27,7 @@ public class DofConfig {
     public int kawaseIterations = 8;
     public int bokehSamples     = 56;
 
+    // El orden es el que recibe el shader: 0 círculo, 1 hexágono
     public enum BokehShape { CIRCULAR, HEXAGONAL }
     public BokehShape bokehShape = BokehShape.CIRCULAR;
     public enum NearBlurMode { OFF, ON }

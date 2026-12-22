@@ -17,6 +17,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -39,7 +41,7 @@ import java.util.Set;
 public class DofShaderManager {
 
     private static final String UBO_NAME             = "DofParamsUniforms";
-    private static final int    UBO_SIZE             = 48;
+    private static final int    UBO_SIZE             = 64; // 14 valores, redondeado a múltiplo de 16
     private static final float  DOF_TRIGGER_DISTANCE = 5.0f;
     private static final float  ANGLE_SCALE          = 0.5f;
     private static final float  NEAR_PLANE           = 0.05f; // el de GameRenderer.getProjectionMatrix
@@ -75,6 +77,8 @@ public class DofShaderManager {
 
     private static final Identifier DOF_GAUSSIAN_ID =
             DepthOfFieldMod.id("dof_gaussian");
+    private static final Identifier DOF_BOKEH_ID =
+            DepthOfFieldMod.id("dof_bokeh");
 
     private static long    lastFrameNanos = 0L;
     private static float   frameSeconds   = 0.0f;
@@ -87,12 +91,16 @@ public class DofShaderManager {
     private static float cinematicRefDistance = 999.0f;
     private static float smoothedCinematicBlur = 0.0f;
 
-    private static final ManagedUniformBuffer[] gaussianUBOs = {
+    // Bokeh — cuánto resaltan las luces: 1 a oscuras, 0 a pleno sol
+    private static float lightStrength = 0.0f;
+    private static final float LIGHT_STRENGTH_SPEED = 0.03f;
+
+    private static final ManagedUniformBuffer[] passUBOs = {
             new ManagedUniformBuffer(UBO_NAME, UBO_SIZE),
             new ManagedUniformBuffer(UBO_NAME, UBO_SIZE)
     };
 
-    private static final Set<String> loadErrorLogged = new HashSet<>();
+    private static final Set<Identifier> loadErrorLogged = new HashSet<>();
 
     // ── Main entry point ───────────────────────────────────────────────────
 
@@ -104,6 +112,8 @@ public class DofShaderManager {
         if (client.player == null || client.level == null) return;
 
         updateFrameTime();
+        lightStrength += (darknessAtCamera(client) - lightStrength)
+                * smoothing(LIGHT_STRENGTH_SPEED);
 
         RECT_HALF_W = config.focusWidth;
         RECT_HALF_H = config.focusHeight;
@@ -259,6 +269,17 @@ public class DofShaderManager {
                 frameSeconds * REFERENCE_FPS);
     }
 
+    // A pleno sol una flor amarilla tiene el mismo color que una antorcha:
+    // las luces solo se pueden reconocer por su brillo cuando no hay luz de día
+    private static float darknessAtCamera(Minecraft client) {
+        // El End tiene luz de cielo máxima, pero es oscuro
+        if (client.level.dimension() == Level.END) return 1.0f;
+        BlockPos pos = client.gameRenderer.getMainCamera().blockPosition();
+        int daylight = client.level.getBrightness(LightLayer.SKY, pos)
+                - client.level.getSkyDarken();
+        return 1.0f - Math.clamp((daylight - 5) / 6.0f, 0.0f, 1.0f);
+    }
+
     // ── Velocidad de transición + ejecución del shader ────────────────────
 
     private static float computeSmoothSpeed(float proximity, boolean isCutout,
@@ -320,7 +341,7 @@ public class DofShaderManager {
 
         GraphicsResourceAllocator allocator =
                 ((GameRendererAccessor) client.gameRenderer).getResourcePool();
-        applyGaussian(client, viewW, viewH, allocator);
+        applyBlur(client, viewW, viewH, allocator);
     }
 
     // ── Detección cutout / excluidos ──────────────────────────────────────
@@ -511,22 +532,22 @@ public class DofShaderManager {
 
     public static boolean isActive()    { return currentBlur > 0.05f; }
 
-    // ── Gaussian ──────────────────────────────────────────────────────────
+    // ── Blur ──────────────────────────────────────────────────────────
 
-    private static void applyGaussian(Minecraft client, float viewW, float viewH,
-                                      GraphicsResourceAllocator allocator) {
-        PostChain chain = loadChain(client);
+    private static void applyBlur(Minecraft client, float viewW, float viewH,
+                                  GraphicsResourceAllocator allocator) {
+        PostChain chain = loadChain(client, currentEffect());
         if (chain == null) return;
 
         List<PostPass> passes = ((PostChainAccessor) chain).getPasses();
-        for (int i = 0; i < passes.size() && i < gaussianUBOs.length; i++) {
+        for (int i = 0; i < passes.size() && i < passUBOs.length; i++) {
             Map<String, GpuBuffer> uniforms =
                     ((PostPassAccessor) passes.get(i)).getCustomUniforms();
-            GpuBuffer ubo = gaussianUBOs[i].get(chain, uniforms);
+            GpuBuffer ubo = passUBOs[i].get(chain, uniforms);
             try {
                 writeUBO(client, ubo, viewW, viewH, i);
             } catch (RuntimeException e) {
-                if (gaussianUBOs[i].resetIfClosed(e)) return;
+                if (passUBOs[i].resetIfClosed(e)) return;
                 throw e;
             }
         }
@@ -557,24 +578,32 @@ public class DofShaderManager {
             });
             b.putFloat(config.blurIntensity);
             b.putFloat(config.nearBlurMode == DofConfig.NearBlurMode.ON ? 1.0f : 0.0f);
+            b.putInt(config.bokehShape.ordinal());
+            b.putFloat(lightStrength);
         }
     }
 
     // ── PostChain ─────────────────────────────────────────────────────────
 
-    private static PostChain loadChain(Minecraft client) {
+    // Dual Kawase todavía usa el gaussiano, con menos muestras
+    private static Identifier currentEffect() {
+        return DofConfigManager.getConfig().quality == DofConfig.DofQuality.QUALITY
+                ? DOF_BOKEH_ID : DOF_GAUSSIAN_ID;
+    }
+
+    private static PostChain loadChain(Minecraft client, Identifier effect) {
         try {
             net.minecraft.client.renderer.ShaderManager.CompilationCache cache =
                     ((ShaderManagerAccessor) client.getShaderManager())
                             .getCompilationCache();
             if (cache == null) return null;
             PostChain chain = cache.getOrLoadPostChain(
-                    DOF_GAUSSIAN_ID, LevelTargetBundle.MAIN_TARGETS);
-            loadErrorLogged.remove("dof_gaussian");
+                    effect, LevelTargetBundle.MAIN_TARGETS);
+            loadErrorLogged.remove(effect);
             return chain;
         } catch (Exception e) {
-            if (loadErrorLogged.add("dof_gaussian"))
-                DepthOfFieldMod.LOGGER.error("Failed to load the shader", e);
+            if (loadErrorLogged.add(effect))
+                DepthOfFieldMod.LOGGER.error("Failed to load the shader {}", effect, e);
             return null;
         }
     }
@@ -582,7 +611,7 @@ public class DofShaderManager {
     // ── Invalidation ──────────────────────────────────────────────────────
 
     public static void invalidate() {
-        for (ManagedUniformBuffer ubo : gaussianUBOs) ubo.reset();
+        for (ManagedUniformBuffer ubo : passUBOs) ubo.reset();
         loadErrorLogged.clear();
         currentBlur   = 0.0f;
         hitDistance   = 999.0f;
