@@ -1,0 +1,50 @@
+[mod]
+id = "dof"
+name = "MC2 - Universal Depth of Field"
+group = "net.karto.mc2"
+version = "2.0.0"
+channel_tag = ""
+description = "Cinematic Depth of Field effect for Minecraft — no shaders required."
+authors = ["KartO"]
+contributors = []
+inception_year = "2026"
+license.name = "MC2 Software License 1.0"
+license.url = "https://github.com/Kart0/mc2-udof/blob/main/LICENSE"
+license.dist = "repo"
+sources_url = "https://github.com/Kart0/mc2-udof"
+homepage_url = "https://github.com/Kart0/mc2-udof"
+issues_url = "https://github.com/Kart0/mc2-udof/issues"
+discord_url = "https://discord.gg/VKywCHZfSw"
+environment = "client_only"
+dev_jvm_args = [
+	"-XX:+IgnoreUnrecognizedVMOptions",
+	"-XX:+UseZGC",
+	"-XX:+HeapDumpOnOutOfMemoryError",
+	"-XX:HeapDumpPath=heapdump.hprof",
+	"-XX:+ShowCodeDetailsInExceptionMessages",
+	"-XX:+UseCompactObjectHeaders",
+	"-XX:+AlwaysPreTouch",
+	"-XX:+UseStringDeduplication",
+	"-Dfile.encoding=UTF-8"
+]
+dev_jvm_args_mixin_debug = [
+	"-Dmixin.env.remapRefMap=true",
+	"-Dmixin.debug.verbose=true",
+	"-Dmixin.debug.verify=true",
+	"-Dmixin.debug.countInjections=true",
+	"-Dmixin.debug=true",
+	"-Dmixin.debug.export=true"
+]
+[[mod.pom.developers]]
+id = "karto"
+name = "KartO"
+url = "https://github.com/ghost"
+
+# deps.fabric-loader is the minimum players need: keep it as low as it works.
+[fabric]
+deps.fabric-loader = "0.19.2"
+
+[fabric."1.21.11"]
+deps.minecraft = "1.21.11"
+deps.fabric-api = "0.141.4+1.21.11"
+deps.modmenu = "17.0.0"

@@ -1,0 +1,57 @@
+{
+  "targets": {
+    "swap": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_gaussian",
+      "inputs": [
+        {"sampler_name": "Diffuse",   "target": "minecraft:main"},
+        {"sampler_name": "MainDepth", "target": "minecraft:main", "use_depth_buffer": true}
+      ],
+      "output": "swap",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {"name": "viewWidth",    "type": "float", "value": 1920.0},
+          {"name": "viewHeight",   "type": "float", "value": 1080.0},
+          {"name": "hitDistance",  "type": "float", "value": 999.0},
+          {"name": "blurAmount",   "type": "float", "value": 0.0},
+          {"name": "projA",        "type": "float", "value": 0.0},
+          {"name": "projB",        "type": "float", "value": 0.0},
+          {"name": "passIndex",    "type": "int",   "value": 0},
+          {"name": "hitSizeX",     "type": "float", "value": 0.25},
+          {"name": "hitSizeY",     "type": "float", "value": 0.25},
+          {"name": "_pad0",        "type": "float", "value": 0.0},
+          {"name": "_pad1",        "type": "float", "value": 0.0},
+          {"name": "_pad2",        "type": "float", "value": 0.0}
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_gaussian",
+      "inputs": [
+        {"sampler_name": "Diffuse",   "target": "swap"},
+        {"sampler_name": "MainDepth", "target": "minecraft:main", "use_depth_buffer": true}
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {"name": "viewWidth",    "type": "float", "value": 1920.0},
+          {"name": "viewHeight",   "type": "float", "value": 1080.0},
+          {"name": "hitDistance",  "type": "float", "value": 999.0},
+          {"name": "blurAmount",   "type": "float", "value": 0.0},
+          {"name": "projA",        "type": "float", "value": 0.0},
+          {"name": "projB",        "type": "float", "value": 0.0},
+          {"name": "passIndex",    "type": "int",   "value": 0},
+          {"name": "hitSizeX",     "type": "float", "value": 0.25},
+          {"name": "hitSizeY",     "type": "float", "value": 0.25},
+          {"name": "_pad0",        "type": "float", "value": 0.0},
+          {"name": "_pad1",        "type": "float", "value": 0.0},
+          {"name": "_pad2",        "type": "float", "value": 0.0}
+        ]
+      }
+    }
+  ]
+}

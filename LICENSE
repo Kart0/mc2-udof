@@ -1,0 +1,191 @@
+# MC2 Software License 1.0
+
+Copyright © MC2.
+Author: KartillO
+
+All rights reserved.
+
+---
+
+## Scope
+
+This License is the general license of every project released by **MC2**: mods, resource packs, data packs, shader
+packs, and any other work. It applies to each project that includes it or names it as its license, and each such project
+is "the Software" for the purposes of this License.
+
+---
+
+## Acceptance
+
+By downloading, installing, copying, using, or distributing the Software, you agree to be bound by the terms of this
+License.
+
+---
+
+## Copyright
+
+The Software is proprietary and protected by copyright and other applicable intellectual property laws.
+
+Except as expressly permitted by this License, all rights are reserved by the Licensor.
+
+---
+
+## Permitted Uses
+
+You may:
+
+* Use the Software for personal or commercial purposes.
+* Install and use the Software on personal computers and on public or private servers.
+* Include the unmodified Software as a required dependency or component of modpacks or server packs, provided that
+  users obtain the Software through the Official Distribution Channels.
+* Create videos, livestreams, screenshots, reviews, benchmarks, tutorials, and other content featuring the Software,
+  monetized or not.
+* Create and distribute add-ons, compatibility mods, data packs, resource packs, shader packs, and configuration files
+  that work with the Software, including compatibility and add-on packs for an MC2 resource pack, provided that they do
+  not include, copy, or modify any part of the Software (its code or its assets).
+
+---
+
+## Official Distribution
+
+The Official Distribution Channels of a project are the Licensor's own pages for that project on CurseForge, Modrinth,
+and GitHub, and any other channel the Licensor designates for it.
+
+Redistributing the Software outside of those channels requires the Licensor's prior written permission.
+
+---
+
+## Restrictions
+
+You may not:
+
+* Redistribute the Software outside of its Official Distribution Channels.
+* Redistribute modified versions of the Software.
+* Publicly distribute derivative works based on the Software without the Licensor's prior written permission.
+* Copy, reuse, adapt, or incorporate any portion of the Software, its code or its assets (textures, models, sounds,
+  shaders, and the like), into another project.
+* Remove, modify, or obscure any copyright, license, trademark, or attribution notices.
+* Claim authorship or ownership of the Software or any portion of it.
+
+---
+
+## Published Source Code
+
+Where the Licensor publishes the source code of the Software (for example on GitHub), you may view it, and use the
+features of the hosting platform to view and fork it as that platform's terms of service require.
+
+Publishing the source code grants no other right: it does not make the Software open source, and every restriction of
+this License still applies to the source code.
+
+---
+
+## Reverse Engineering
+
+Nothing in this License limits any rights you may have under applicable law to reverse engineer, decompile, or analyze
+the Software.
+
+However, to the fullest extent permitted by applicable law, you may not use information, implementation details,
+technical knowledge, or other insights obtained through such activities to reproduce the Software, create derivative
+implementations, or develop, maintain, contribute to, or distribute Competing Software.
+
+---
+
+## Non-Competition
+
+You may not use the Software, its source code, implementation, architecture, algorithms, documentation, technical
+design, or implementation details obtained through analysis of the Software to develop, contribute to, maintain, or
+distribute software that substantially replicates, replaces, or competes with the Software or any successor project
+released by the Licensor under the MC2 brand.
+
+This restriction applies regardless of programming language, platform, framework, loader, interface, implementation
+method, or distribution model.
+
+---
+
+## Independent Implementations
+
+Nothing in this License grants permission to use the Software as a reference implementation for Competing Software.
+
+---
+
+## Contributions
+
+If you submit code, translations, assets, or other material to the Software (for example through a pull request), you
+grant the Licensor a perpetual, worldwide, royalty-free, irrevocable license to use, modify, and distribute that
+material as part of the Software and of any other MC2 project, under this License or any later version of it.
+
+You confirm that you have the right to grant that license.
+
+---
+
+## Third-Party Components
+
+Parts of the Software may come from third parties under their own licenses. Those parts remain under their original
+licenses, which are listed in the project (for example in a THIRD-PARTY-NOTICES file), and this License does not
+restrict any right those licenses grant.
+
+---
+
+## Names and Branding
+
+This License grants no right to use the name **MC2**, the names of its projects, or their logos, except to truthfully
+refer to the Software.
+
+---
+
+## Disclaimer of Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+---
+
+## Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, LOSSES, OR
+OTHER LIABILITY, WHETHER IN CONTRACT, TORT, OR OTHERWISE, ARISING FROM OR RELATING TO THE SOFTWARE OR ITS USE.
+
+---
+
+## Termination
+
+Any violation of this License immediately terminates all rights granted under it.
+
+Upon termination, you must immediately cease all use and distribution of the Software and destroy all copies in your
+possession or control, except where prohibited by applicable law.
+
+---
+
+## New Versions of This License
+
+The Licensor may publish new versions of this License. Each release of the Software is governed by the version of this
+License that accompanies it.
+
+---
+
+## Severability
+
+If any provision of this License is held unenforceable, it shall be enforced to the maximum extent permitted, and the
+remaining provisions stay in full force.
+
+---
+
+## Definitions
+
+**Software** means a project distributed by the Licensor under this License, including its source code (if provided),
+binaries, assets (textures, models, sounds, shaders, and the like), documentation, configuration files, accompanying
+materials, and any updates released under this License.
+
+**Licensor** means **MC2**, represented publicly by its author under the name **KartillO**.
+
+**Official Distribution Channels** means the channels described in the "Official Distribution" section.
+
+**Competing Software** means software intended to serve as a practical substitute for the Software or that provides
+substantially similar functionality.
+
+---
+
+## Entire Agreement
+
+This License constitutes the entire agreement between the Licensor and the user regarding the Software and supersedes
+any prior agreements or understandings relating to its subject matter.

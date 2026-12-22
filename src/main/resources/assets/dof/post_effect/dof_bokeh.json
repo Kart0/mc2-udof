@@ -1,0 +1,45 @@
+{
+  "targets": {
+    "swap": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_bokeh",
+      "inputs": [
+        {"sampler_name": "Diffuse",   "target": "minecraft:main"},
+        {"sampler_name": "MainDepth", "target": "minecraft:main", "use_depth_buffer": true}
+      ],
+      "output": "swap",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {"name": "focusDistance",   "type": "float", "value": 10.0},
+          {"name": "focalRange",      "type": "float", "value": 4.0},
+          {"name": "blurStrength",    "type": "float", "value": 0.7},
+          {"name": "projA",           "type": "float", "value": 0.0},
+          {"name": "projB",           "type": "float", "value": 0.0},
+          {"name": "viewWidth",       "type": "float", "value": 1920.0},
+          {"name": "viewHeight",      "type": "float", "value": 1080.0},
+          {"name": "_pad0",           "type": "float", "value": 0.0},
+          {"name": "bokehSamples",    "type": "int",   "value": 32},
+          {"name": "bokehShape",      "type": "int",   "value": 0},
+          {"name": "kawaseIteration", "type": "int",   "value": 0},
+          {"name": "kawaseTotalIter", "type": "float", "value": 1.0}
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {"sampler_name": "In", "target": "swap"}
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {"name": "ColorModulate", "type": "vec4", "value": [1, 1, 1, 1]}
+        ]
+      }
+    }
+  ]
+}
