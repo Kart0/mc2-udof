@@ -1,5 +1,6 @@
 {
   "targets": {
+    "lights": {},
     "swap": {},
     "result": {}
   },
@@ -16,9 +17,17 @@
           "sampler_name": "MainDepth",
           "target": "minecraft:main",
           "use_depth_buffer": true
+        },
+        {
+          "sampler_name": "Emission",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "TerrainEmission",
+          "target": "minecraft:main"
         }
       ],
-      "output": "swap",
+      "output": "lights",
       "uniforms": {
         "DofParamsUniforms": [
           {
@@ -67,9 +76,9 @@
             "value": 256.0
           },
           {
-            "name": "bokehSamples",
+            "name": "bokehRings",
             "type": "int",
-            "value": 56
+            "value": 4
           },
           {
             "name": "blurIntensity",
@@ -90,6 +99,11 @@
             "name": "lightStrength",
             "type": "float",
             "value": 0.0
+          },
+          {
+            "name": "emissionMode",
+            "type": "int",
+            "value": 0
           }
         ]
       }
@@ -100,15 +114,23 @@
       "inputs": [
         {
           "sampler_name": "Diffuse",
-          "target": "swap"
+          "target": "lights"
         },
         {
           "sampler_name": "MainDepth",
           "target": "minecraft:main",
           "use_depth_buffer": true
+        },
+        {
+          "sampler_name": "Emission",
+          "target": "lights"
+        },
+        {
+          "sampler_name": "TerrainEmission",
+          "target": "lights"
         }
       ],
-      "output": "result",
+      "output": "swap",
       "uniforms": {
         "DofParamsUniforms": [
           {
@@ -157,9 +179,9 @@
             "value": 256.0
           },
           {
-            "name": "bokehSamples",
+            "name": "bokehRings",
             "type": "int",
-            "value": 56
+            "value": 4
           },
           {
             "name": "blurIntensity",
@@ -180,6 +202,114 @@
             "name": "lightStrength",
             "type": "float",
             "value": 0.0
+          },
+          {
+            "name": "emissionMode",
+            "type": "int",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_bokeh",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "swap"
+        },
+        {
+          "sampler_name": "MainDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        },
+        {
+          "sampler_name": "Emission",
+          "target": "swap"
+        },
+        {
+          "sampler_name": "TerrainEmission",
+          "target": "swap"
+        }
+      ],
+      "output": "result",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {
+            "name": "viewWidth",
+            "type": "float",
+            "value": 1920.0
+          },
+          {
+            "name": "viewHeight",
+            "type": "float",
+            "value": 1080.0
+          },
+          {
+            "name": "hitDistance",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "blurAmount",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicRefDist",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "passIndex",
+            "type": "int",
+            "value": 2
+          },
+          {
+            "name": "nearPlane",
+            "type": "float",
+            "value": 0.05
+          },
+          {
+            "name": "farPlane",
+            "type": "float",
+            "value": 256.0
+          },
+          {
+            "name": "bokehRings",
+            "type": "int",
+            "value": 4
+          },
+          {
+            "name": "blurIntensity",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "nearBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "bokehShape",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "lightStrength",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "emissionMode",
+            "type": "int",
+            "value": 0
           }
         ]
       }

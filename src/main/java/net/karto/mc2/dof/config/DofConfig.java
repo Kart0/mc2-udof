@@ -21,11 +21,24 @@ public class DofConfig {
     // Rangos de los sliders; al cargar se usan los mismos límites
     public static final int GAUSSIAN_MIN = 24, GAUSSIAN_MAX = 48;
     public static final int KAWASE_MIN   = 5,  KAWASE_MAX   = 12;
-    public static final int BOKEH_MIN    = 48, BOKEH_MAX    = 64;
+    public static final int BOKEH_MIN    = 36, BOKEH_MAX    = 90;
 
     public int gaussianSamples  = 32;
     public int kawaseIterations = 8;
-    public int bokehSamples     = 56;
+    public int bokehSamples     = 60;
+
+    // El Bokeh muestrea en anillos de 6, 12, 18... puntos: 3 anillos son 36, 4 son 60 y 5 son 90
+    public static final int BOKEH_MIN_RINGS = 3, BOKEH_MAX_RINGS = 5;
+
+    public static int samplesInRings(int rings) {
+        return 3 * rings * (rings + 1);
+    }
+
+    public int bokehRings() {
+        int rings = BOKEH_MIN_RINGS;
+        while (rings < BOKEH_MAX_RINGS && samplesInRings(rings + 1) <= bokehSamples) rings++;
+        return rings;
+    }
 
     // El orden es el que recibe el shader: 0 círculo, 1 hexágono
     public enum BokehShape { CIRCULAR, HEXAGONAL }

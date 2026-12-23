@@ -4,6 +4,7 @@ package net.karto.mc2.dof.platform.fabric;
 
 import net.karto.mc2.dof.platform.Platform;
 import net.fabricmc.loader.api.FabricLoader;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 
@@ -27,6 +28,11 @@ public class FabricPlatform implements Platform {
 	@Override
 	public Path configDir() {
 		return FabricLoader.getInstance().getConfigDir();
+	}
+
+	@Override
+	public @Nullable Object sharedObject(String key) {
+		return FabricLoader.getInstance().getObjectShare().get(key);
 	}
 
 	@Override

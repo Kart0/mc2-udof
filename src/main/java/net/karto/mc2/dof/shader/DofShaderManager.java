@@ -41,7 +41,7 @@ import java.util.Set;
 public class DofShaderManager {
 
     private static final String UBO_NAME             = "DofParamsUniforms";
-    private static final int    UBO_SIZE             = 64; // 14 valores, redondeado a múltiplo de 16
+    private static final int    UBO_SIZE             = 64; // 15 valores, redondeado a múltiplo de 16
     private static final float  DOF_TRIGGER_DISTANCE = 5.0f;
     private static final float  ANGLE_SCALE          = 0.5f;
     private static final float  NEAR_PLANE           = 0.05f; // el de GameRenderer.getProjectionMatrix
@@ -55,7 +55,12 @@ public class DofShaderManager {
     private static final float SPEED_CUTOUT_MAX = 0.0022f;
     private static final float SPEED_SOLID_MIN  = 0.0035f;
     private static final float SPEED_SOLID_MAX  = 0.0075f;
-    private static final float SPEED_FADEOUT    = 0.009f;
+    private static final float SPEED_FAR_TARGET = 0.009f; // tercera persona, con la cámara lejos
+    private static final float SPEED_FADEOUT    = 0.016f;
+
+    // Cambio de foco: la distancia enfocada viaja de un punto a otro, como en una lente
+    private static final float SPEED_FOCUS_PULL = 0.02f;
+    private static final float BLUR_INVISIBLE   = 0.005f;
 
     // Cinematic Background — blur base constante para el fondo en 3ra persona
     private static final float CINEMATIC_BASE_BLUR   = 0.5f; //INTENSIDAD DE CINEMATIC BACKGROUND, DEFAULT 0.35f
@@ -84,18 +89,25 @@ public class DofShaderManager {
     private static float   frameSeconds   = 0.0f;
     private static float   currentBlur   = 0.0f;
     private static float   hitDistance   = 999.0f;
+    // Distancia que usan los shaders. hitDistance salta apenas cambia lo que
+    // miramos; con ella el desenfoque aparecería y desaparecería de golpe
+    private static float   focusDistance = 999.0f;
+    private static boolean hasTarget     = false;
+    private static CameraType lastCameraType = null;
     private static float smoothedTargetBlur = 0.0f;
     private static float smoothedEffectiveTrigger = DOF_TRIGGER_DISTANCE;
 
     // Cinematic Background — estado
     private static float cinematicRefDistance = 999.0f;
     private static float smoothedCinematicBlur = 0.0f;
+    private static float smoothedCinematicRef  = 999.0f;
 
     // Bokeh — cuánto resaltan las luces: 1 a oscuras, 0 a pleno sol
     private static float lightStrength = 0.0f;
     private static final float LIGHT_STRENGTH_SPEED = 0.03f;
 
     private static final ManagedUniformBuffer[] passUBOs = {
+            new ManagedUniformBuffer(UBO_NAME, UBO_SIZE),
             new ManagedUniformBuffer(UBO_NAME, UBO_SIZE),
             new ManagedUniformBuffer(UBO_NAME, UBO_SIZE)
     };
@@ -145,6 +157,7 @@ public class DofShaderManager {
             float camToPlayer = (float) camera.position()
                     .distanceTo(client.player.getEyePosition());
             hitDistance = camToPlayer;
+            hasTarget   = camToPlayer <= smoothedEffectiveTrigger;
             // Referencia cinematográfica: distancia cámara→jugador
             cinematicRefDistance = camToPlayer;
 
@@ -217,6 +230,7 @@ public class DofShaderManager {
         }
 
         hitDistance   = closestHit;
+        hasTarget     = closestHit <= smoothedEffectiveTrigger;
 
 // ── Caso 2: corrección dinámica para tercera persona "back" ───────
         if (cameraType == CameraType.THIRD_PERSON_BACK && closestHitPos != null) {
@@ -284,8 +298,10 @@ public class DofShaderManager {
 
     private static float computeSmoothSpeed(float proximity, boolean isCutout,
                                             float speedMult,float effectiveTrigger) {
-        if (hitDistance >= effectiveTrigger)
+        if (!hasTarget)
             return SPEED_FADEOUT * speedMult;
+        if (hitDistance >= effectiveTrigger)
+            return SPEED_FAR_TARGET * speedMult;
         if (isCutout)
             return (SPEED_CUTOUT_MIN
                     + proximity * (SPEED_CUTOUT_MAX - SPEED_CUTOUT_MIN))
@@ -295,14 +311,41 @@ public class DofShaderManager {
                 * speedMult;
     }
 
+    private static void updateFocusDistance(DofConfig config, CameraType cameraType) {
+        boolean cameraChanged = cameraType != lastCameraType;
+        lastCameraType = cameraType;
+
+        // Sin nada que enfocar, el foco se queda donde estaba y el
+        // desenfoque se desvanece solo
+        if (hasTarget) {
+            boolean snap = cameraChanged || currentBlur < BLUR_INVISIBLE;
+            focusDistance = snap ? hitDistance
+                    : pullFocus(focusDistance, hitDistance, config);
+        }
+
+        boolean snap = cameraChanged || smoothedCinematicBlur < BLUR_INVISIBLE;
+        smoothedCinematicRef = snap ? cinematicRefDistance
+                : pullFocus(smoothedCinematicRef, cinematicRefDistance, config);
+    }
+
+    // Avanza por proporción y no por metros: de 1 a 2 bloques se nota tanto como de 2 a 4
+    private static float pullFocus(float from, float to, DofConfig config) {
+        float speed = Math.min(SPEED_FOCUS_PULL * config.focusSpeedMultiplier, 1.0f);
+        float start = Math.max(from, 0.05f);
+        float end   = Math.max(to, 0.05f);
+        return start * (float) Math.pow(end / start, smoothing(speed));
+    }
+
     private static void applyBlurTransition(DofConfig config, float targetBlur,
                                             boolean isCutout, Minecraft client,
                                             float effectiveTrigger, CameraType cameraType) {
+        updateFocusDistance(config, cameraType);
+
         float proximity   = Math.max(0.0f,
                 1.0f - (hitDistance / effectiveTrigger));
         float smoothSpeed = computeSmoothSpeed(
                 proximity, isCutout, config.focusSpeedMultiplier, effectiveTrigger);
-        if (cameraType == CameraType.THIRD_PERSON_FRONT) {
+        if (cameraType == CameraType.THIRD_PERSON_FRONT && hasTarget) {
             if (targetBlur > currentBlur) {
                 smoothSpeed *= 3.0f;
             } else {
@@ -334,7 +377,7 @@ public class DofShaderManager {
         // Ya no podemos salir temprano solo mirando currentBlur — el blur
         // cinematográfico de fondo debe seguir renderizándose aunque no
         // haya ningún objetivo enfocado.
-        if (currentBlur < 0.005f && smoothedCinematicBlur < 0.005f) return;
+        if (currentBlur < BLUR_INVISIBLE && smoothedCinematicBlur < BLUR_INVISIBLE) return;
 
         float viewW = client.getMainRenderTarget().width;
         float viewH = client.getMainRenderTarget().height;
@@ -539,13 +582,20 @@ public class DofShaderManager {
         PostChain chain = loadChain(client, currentEffect());
         if (chain == null) return;
 
+        // Solo el Bokeh usa las luces
+        int emissionMode = DofConfigManager.getConfig().quality == DofConfig.DofQuality.QUALITY
+                ? SharedEmission.update(client.getMainRenderTarget())
+                : SharedEmission.NONE;
+
         List<PostPass> passes = ((PostChainAccessor) chain).getPasses();
         for (int i = 0; i < passes.size() && i < passUBOs.length; i++) {
             Map<String, GpuBuffer> uniforms =
                     ((PostPassAccessor) passes.get(i)).getCustomUniforms();
+            if (!uniforms.containsKey(UBO_NAME)) continue; // la copia final a la pantalla
+            SharedEmission.attach(((PostPassAccessor) passes.get(i)).getInputs());
             GpuBuffer ubo = passUBOs[i].get(chain, uniforms);
             try {
-                writeUBO(client, ubo, viewW, viewH, i);
+                writeUBO(client, ubo, viewW, viewH, i, emissionMode);
             } catch (RuntimeException e) {
                 if (passUBOs[i].resetIfClosed(e)) return;
                 throw e;
@@ -557,29 +607,30 @@ public class DofShaderManager {
     // ── UBO ───────────────────────────────────────────────────────────────
 
     private static void writeUBO(Minecraft client, GpuBuffer ubo, float viewW, float viewH,
-                                 int passIndex) {
+                                 int passIndex, int emissionMode) {
         DofConfig config = DofConfigManager.getConfig();
         try (GpuBuffer.MappedView view = RenderSystem.getDevice()
                 .createCommandEncoder().mapBuffer(ubo, false, true)) {
             Std140Builder b = Std140Builder.intoBuffer(view.data());
             b.putFloat(viewW);
             b.putFloat(viewH);
-            b.putFloat(hitDistance);
+            b.putFloat(focusDistance);
             b.putFloat(currentBlur);
             b.putFloat(smoothedCinematicBlur);   // antes era projA = 0.0f
-            b.putFloat(cinematicRefDistance);    // antes era projB = 0.0f
+            b.putFloat(smoothedCinematicRef);    // antes era projB = 0.0f
             b.putInt(passIndex);
             b.putFloat(NEAR_PLANE);
             b.putFloat(client.gameRenderer.getDepthFar());
             b.putInt(switch (config.quality) {
                 case PERFORMANCE -> config.kawaseIterations;
-                case QUALITY     -> config.bokehSamples;
+                case QUALITY     -> config.bokehRings();
                 default          -> config.gaussianSamples;
             });
             b.putFloat(config.blurIntensity);
             b.putFloat(config.nearBlurMode == DofConfig.NearBlurMode.ON ? 1.0f : 0.0f);
             b.putInt(config.bokehShape.ordinal());
             b.putFloat(lightStrength);
+            b.putInt(emissionMode);
         }
     }
 
@@ -619,5 +670,9 @@ public class DofShaderManager {
         smoothedEffectiveTrigger = DOF_TRIGGER_DISTANCE;
         cinematicRefDistance = 999.0f;
         smoothedCinematicBlur = 0.0f;
+        focusDistance = 999.0f;
+        hasTarget = false;
+        smoothedCinematicRef = 999.0f;
+        lastCameraType = null;
     }
 }

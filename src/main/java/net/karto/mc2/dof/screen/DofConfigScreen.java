@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.DoubleConsumer;
 import java.util.function.IntConsumer;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 
 public class DofConfigScreen extends Screen {
@@ -118,13 +119,14 @@ public class DofConfigScreen extends Screen {
 
         gaussianSlider = makeSamplesSlider(cx + 60, blurStyleY, config.gaussianSamples,
                 DofConfig.GAUSSIAN_MIN, DofConfig.GAUSSIAN_MAX, 4,
-                v -> config.gaussianSamples = v);
+                v -> config.gaussianSamples = v, v -> v);
         kawaseSlider = makeSamplesSlider(cx + 60, blurStyleY, config.kawaseIterations,
                 DofConfig.KAWASE_MIN, DofConfig.KAWASE_MAX, 1,
-                v -> config.kawaseIterations = v);
-        bokehSlider = makeSamplesSlider(cx + 60, blurStyleY, config.bokehSamples,
-                DofConfig.BOKEH_MIN, DofConfig.BOKEH_MAX, 4,
-                v -> config.bokehSamples = v);
+                v -> config.kawaseIterations = v, v -> v);
+        bokehSlider = makeSamplesSlider(cx + 60, blurStyleY, config.bokehRings(),
+                DofConfig.BOKEH_MIN_RINGS, DofConfig.BOKEH_MAX_RINGS, 1,
+                v -> config.bokehSamples = DofConfig.samplesInRings(v),
+                DofConfig::samplesInRings);
 
         this.addRenderableWidget(gaussianSlider);
         this.addRenderableWidget(kawaseSlider);
@@ -296,16 +298,17 @@ public class DofConfigScreen extends Screen {
 
     private AbstractSliderButton makeSamplesSlider(int x, int y, int current,
                                                    int min, int max, int step,
-                                                   IntConsumer onChange) {
+                                                   IntConsumer onChange,
+                                                   IntUnaryOperator shown) {
         int[] samples = {current};
         AbstractSliderButton slider = makeSlider(x, y, 40,
                 (current - min) / (double) (max - min),
                 v -> {
-                    int raw = min + (int) (v * (max - min));
+                    int raw = min + (int) Math.round(v * (max - min));
                     samples[0] = Math.max(min, raw / step * step);
                     onChange.accept(samples[0]);
                 },
-                () -> String.valueOf(samples[0]));
+                () -> String.valueOf(shown.applyAsInt(samples[0])));
         slider.setTooltip(Tooltip.create(
                 Component.translatable("config.mc2_dof.samples_tooltip")));
         return slider;
