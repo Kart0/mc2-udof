@@ -34,7 +34,7 @@ out vec4 fragColor;
 
 const float PI = 3.14159265;
 
-const float MAX_RADIUS   = 42.0; // pixels on a 1080p screen, at full blur
+const float MAX_RADIUS   = 21.0; // pixels on a 1080p screen, at full blur
 const float LIGHT_BOOST  = 16.0; // extra weight of a light over a normal pixel
 const int   FILL_RINGS   = 2;
 const float HEXAGON_SCALE = 1.1; // same area as the circle
