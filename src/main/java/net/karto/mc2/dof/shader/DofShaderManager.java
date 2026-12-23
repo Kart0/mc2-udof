@@ -68,6 +68,7 @@ public class DofShaderManager {
     // ...salvo en la trasera con "World & Player". Lo nítido empieza más cerca del foco:
     // con la proporción normal, a 5 bloques o menos el jugador casi no se desenfocaría
     private static final float PLAYER_SHARP_FRACTION = 0.8f;
+    private static final float PLAYER_SHARE = 0.5f; // de NEAR_BLUR: hasta 33%, se ve más chico que la mano
 
     // La mano — tiene su propia pasada, porque el juego la dibuja después del mundo
     private static final float HAND_SHARE    = 0.75f; // de NEAR_BLUR: queda en 50%, para reconocer lo que llevas
@@ -134,6 +135,7 @@ public class DofShaderManager {
     // Desenfoque cercano — estado
     private static float smoothedNearBlur = 0.0f;
     private static float nearSharpDistance = 1.0f;
+    private static float nearShare = 1.0f;
     private static float smoothedHandShare = 0.0f;
 
     // Bokeh — cuánto resaltan las luces: 1 a oscuras, 0 a pleno sol
@@ -355,6 +357,8 @@ public class DofShaderManager {
         float focus = front ? cinematicRefDistance : focusDistance;
         boolean blurPlayer = cameraType == CameraType.THIRD_PERSON_BACK
                 && config.nearBlurMode == DofConfig.NearBlurMode.WORLD_AND_PLAYER;
+        // Al apagarse conserva la suya: si no, se vería más fuerte justo antes de irse
+        if (enabled) nearShare = blurPlayer ? PLAYER_SHARE : 1.0f;
         nearSharpDistance = focus * (blurPlayer ? PLAYER_SHARP_FRACTION : NEAR_SHARP_FRACTION);
         if (cameraType != CameraType.FIRST_PERSON && !blurPlayer)
             nearSharpDistance = Math.min(nearSharpDistance,
@@ -712,7 +716,7 @@ public class DofShaderManager {
             default      -> config.gaussianSamples; // Dual Kawase no lo usa
         };
         return new EffectValues(focusDistance, currentBlur, smoothedCinematicBlur, cinematicRefDistance,
-                samples, config.blurIntensity, smoothedNearBlur, nearSharpDistance,
+                samples, config.blurIntensity, smoothedNearBlur * nearShare, nearSharpDistance,
                 config.bokehShape.ordinal(), lightStrength, focusMargin(config),
                 ShaderPacks.inUse() ? handShare() : 1.0f);
     }
