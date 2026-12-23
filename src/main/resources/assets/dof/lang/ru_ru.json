@@ -35,7 +35,9 @@
   "key.mc2dof.focus_mode": "Переключить режим фокуса",
   "config.mc2_dof.near_blur": "Ближнее размытие",
   "config.mc2_dof.near_blur.off": "Выкл",
-  "config.mc2_dof.near_blur.on": "Вкл",
+  "config.mc2_dof.near_blur.world": "Мир",
+  "config.mc2_dof.near_blur.world_and_hand": "Мир и рука",
+  "config.mc2_dof.near_blur_tooltip": "Размывает то, что ближе точки фокуса. Карты и подзорная труба в руке остаются чёткими.",
   "config.mc2_dof.cinematic_background": "Кинематографический фон",
   "config.mc2_dof.cinematic_background_tooltip": "Применяется только в режиме от третьего лица (сзади/спереди)."
 }

@@ -16,6 +16,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -73,6 +75,11 @@ public class DofShaderManager {
     private static final float NEAR_SHARP_FRACTION = 0.625f;
     private static final float PLAYER_MARGIN       = 0.8f; // en 3ra persona el jugador queda nítido
 
+    // La mano — tiene su propia pasada, porque el juego la dibuja después del mundo
+    private static final float HAND_SHARE    = 0.75f; // de NEAR_BLUR: queda en 50%, para reconocer lo que llevas
+    private static final float HAND_DISTANCE = 0.8f;  // a cuántos bloques se la considera al enfocar
+    private static final float HAND_SHARP    = 20.0f; // en su profundidad solo existe ella: todo lo que haya es cercano
+
     private static final Set<Identifier> EXCLUDED_BLOCKS = Set.of(
             Identifier.fromNamespaceAndPath("minecraft", "tall_grass"),
             Identifier.fromNamespaceAndPath("minecraft", "short_grass"),
@@ -92,6 +99,10 @@ public class DofShaderManager {
             DepthOfFieldMod.id("dof_kawase");
     private static final Identifier DOF_BOKEH_ID =
             DepthOfFieldMod.id("dof_bokeh");
+    private static final Identifier DOF_HAND_ID =
+            DepthOfFieldMod.id("dof_hand");
+    private static final Identifier DOF_HAND_BOKEH_ID =
+            DepthOfFieldMod.id("dof_hand_bokeh");
 
     private static long    lastFrameNanos = 0L;
     private static float   frameSeconds   = 0.0f;
@@ -112,6 +123,7 @@ public class DofShaderManager {
     // Desenfoque cercano — estado
     private static float smoothedNearBlur = 0.0f;
     private static float nearSharpDistance = 1.0f;
+    private static float smoothedHandShare = 0.0f;
 
     // Bokeh — cuánto resaltan las luces: 1 a oscuras, 0 a pleno sol
     private static float lightStrength = 0.0f;
@@ -119,11 +131,14 @@ public class DofShaderManager {
 
     // El Dual Kawase es el que más pasos usa: bajar, subir, juntar
     // y los cuatro del desenfoque cercano
-    private static final ManagedUniformBuffer[] passUBOs =
-            new ManagedUniformBuffer[10];
-    static {
-        for (int i = 0; i < passUBOs.length; i++)
-            passUBOs[i] = new ManagedUniformBuffer(UBO_NAME, UBO_SIZE);
+    private static final ManagedUniformBuffer[] passUBOs = createUBOs(10);
+    private static final ManagedUniformBuffer[] handUBOs = createUBOs(4);
+
+    private static ManagedUniformBuffer[] createUBOs(int count) {
+        ManagedUniformBuffer[] ubos = new ManagedUniformBuffer[count];
+        for (int i = 0; i < count; i++)
+            ubos[i] = new ManagedUniformBuffer(UBO_NAME, UBO_SIZE);
+        return ubos;
     }
 
     private static final Set<Identifier> loadErrorLogged = new HashSet<>();
@@ -326,7 +341,7 @@ public class DofShaderManager {
     // Con el desenfoque cercano activado, el fondo no baja del mínimo: si no,
     // al enfocar lejos lo de adelante sale borroso y lo de atrás casi nítido
     private static float withMinimum(DofConfig config, float farBlur) {
-        return config.nearBlurMode == DofConfig.NearBlurMode.ON
+        return config.nearBlurMode != DofConfig.NearBlurMode.OFF
                 ? Math.max(farBlur, MIN_FAR_BLUR) : farBlur;
     }
 
@@ -349,7 +364,7 @@ public class DofShaderManager {
                                        CameraType cameraType) {
         // En la vista frontal lo enfocado es siempre el jugador
         boolean front = cameraType == CameraType.THIRD_PERSON_FRONT;
-        float target = config.nearBlurMode == DofConfig.NearBlurMode.ON
+        float target = config.nearBlurMode != DofConfig.NearBlurMode.OFF
                 && (hasTarget || front) ? NEAR_BLUR : 0.0f;
         smoothedNearBlur += (target - smoothedNearBlur) * smoothing(smoothSpeed);
 
@@ -359,6 +374,29 @@ public class DofShaderManager {
             nearSharpDistance = Math.min(nearSharpDistance,
                     cinematicRefDistance - PLAYER_MARGIN);
         nearSharpDistance = Math.max(nearSharpDistance, 0.05f);
+
+        boolean blurHand = config.nearBlurMode == DofConfig.NearBlurMode.WORLD_AND_HAND
+                && !isHoldingSomethingToRead();
+        smoothedHandShare += ((blurHand ? HAND_SHARE : 0.0f) - smoothedHandShare)
+                * smoothing(SPEED_FADEOUT);
+    }
+
+    // Los mapas se leen en la mano y por el catalejo se mira: ahí el desenfoque estorba
+    private static boolean isHoldingSomethingToRead() {
+        var player = Minecraft.getInstance().player;
+        return player != null && (isToRead(player.getMainHandItem())
+                || isToRead(player.getOffhandItem()));
+    }
+
+    private static boolean isToRead(ItemStack stack) {
+        return stack.is(Items.FILLED_MAP) || stack.is(Items.SPYGLASS);
+    }
+
+    // La misma regla que nearAt() en dof_mask.glsl: enfocando muy cerca, la mano queda nítida
+    private static float handBlur() {
+        float start = nearSharpDistance * 0.4f;
+        float t = Math.clamp((HAND_DISTANCE - start) / (nearSharpDistance - start), 0.0f, 1.0f);
+        return smoothedNearBlur * smoothedHandShare * (1.0f - t * t * (3.0f - 2.0f * t));
     }
 
     // Avanza por proporción y no por metros: de 1 a 2 bloques se nota tanto como de 2 a 4
@@ -610,28 +648,51 @@ public class DofShaderManager {
 
     private static void applyBlur(Minecraft client, float viewW, float viewH,
                                   GraphicsResourceAllocator allocator) {
-        PostChain chain = loadChain(client, currentEffect());
-        if (chain == null) return;
-
-        SmallTargets.fit(chain, client.getMainRenderTarget().width,
-                client.getMainRenderTarget().height);
-
         // Solo el Bokeh usa las luces
         int emissionMode = DofConfigManager.getConfig().quality == DofConfig.DofQuality.QUALITY
                 ? SharedEmission.update(client.getMainRenderTarget())
                 : SharedEmission.NONE;
 
+        runEffect(client, currentEffect(), passUBOs, viewW, viewH,
+                smoothedNearBlur, nearSharpDistance, emissionMode, allocator);
+    }
+
+    /** Se llama justo después de dibujar la mano, que ya no recibe el efecto del mundo. */
+    public static void applyHandBlur() {
+        DofConfig config = DofConfigManager.getConfig();
+        Minecraft client = Minecraft.getInstance();
+        if (!config.enabled || client.player == null || client.level == null) return;
+
+        float blur = handBlur();
+        if (blur < BLUR_INVISIBLE) return;
+
+        Identifier effect = config.quality == DofConfig.DofQuality.QUALITY
+                ? DOF_HAND_BOKEH_ID : DOF_HAND_ID;
+        runEffect(client, effect, handUBOs, client.getMainRenderTarget().width,
+                client.getMainRenderTarget().height, blur, HAND_SHARP, SharedEmission.NO_LIGHTS,
+                ((GameRendererAccessor) client.gameRenderer).getResourcePool());
+    }
+
+    private static void runEffect(Minecraft client, Identifier effect, ManagedUniformBuffer[] ubos,
+                                  float viewW, float viewH, float nearBlur, float nearSharp,
+                                  int emissionMode, GraphicsResourceAllocator allocator) {
+        PostChain chain = loadChain(client, effect);
+        if (chain == null) return;
+
+        SmallTargets.fit(chain, client.getMainRenderTarget().width,
+                client.getMainRenderTarget().height);
+
         List<PostPass> passes = ((PostChainAccessor) chain).getPasses();
-        for (int i = 0; i < passes.size() && i < passUBOs.length; i++) {
+        for (int i = 0; i < passes.size() && i < ubos.length; i++) {
             Map<String, GpuBuffer> uniforms =
                     ((PostPassAccessor) passes.get(i)).getCustomUniforms();
             if (!uniforms.containsKey(UBO_NAME)) continue; // la copia final a la pantalla
             SharedEmission.attach(((PostPassAccessor) passes.get(i)).getInputs());
-            GpuBuffer ubo = passUBOs[i].get(chain, uniforms);
+            GpuBuffer ubo = ubos[i].get(chain, uniforms);
             try {
-                writeUBO(client, ubo, viewW, viewH, i, emissionMode);
+                writeUBO(client, ubo, viewW, viewH, i, nearBlur, nearSharp, emissionMode);
             } catch (RuntimeException e) {
-                if (passUBOs[i].resetIfClosed(e)) return;
+                if (ubos[i].resetIfClosed(e)) return;
                 throw e;
             }
         }
@@ -641,7 +702,8 @@ public class DofShaderManager {
     // ── UBO ───────────────────────────────────────────────────────────────
 
     private static void writeUBO(Minecraft client, GpuBuffer ubo, float viewW, float viewH,
-                                 int passIndex, int emissionMode) {
+                                 int passIndex, float nearBlur, float nearSharp,
+                                 int emissionMode) {
         DofConfig config = DofConfigManager.getConfig();
         try (GpuBuffer.MappedView view = RenderSystem.getDevice()
                 .createCommandEncoder().mapBuffer(ubo, false, true)) {
@@ -660,8 +722,8 @@ public class DofShaderManager {
                 default      -> config.gaussianSamples; // Dual Kawase no lo usa
             });
             b.putFloat(config.blurIntensity);
-            b.putFloat(smoothedNearBlur);
-            b.putFloat(nearSharpDistance);
+            b.putFloat(nearBlur);
+            b.putFloat(nearSharp);
             b.putInt(config.bokehShape.ordinal());
             b.putFloat(lightStrength);
             b.putInt(emissionMode);
@@ -699,6 +761,7 @@ public class DofShaderManager {
 
     public static void invalidate() {
         for (ManagedUniformBuffer ubo : passUBOs) ubo.reset();
+        for (ManagedUniformBuffer ubo : handUBOs) ubo.reset();
         loadErrorLogged.clear();
         currentBlur   = 0.0f;
         hitDistance   = 999.0f;
@@ -707,6 +770,7 @@ public class DofShaderManager {
         cinematicRefDistance = 999.0f;
         smoothedCinematicBlur = 0.0f;
         smoothedNearBlur = 0.0f;
+        smoothedHandShare = 0.0f;
         focusDistance = 999.0f;
         hasTarget = false;
         lastCameraType = null;

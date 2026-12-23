@@ -29,6 +29,9 @@ final class SharedEmission {
     /** Values of the shader's emissionMode. */
     static final int NONE = 0, WITHOUT_TERRAIN = 1, WITH_TERRAIN = 2;
 
+    /** For the hand: its effect has no pass that finds the lights. */
+    static final int NO_LIGHTS = -1;
+
     private static @Nullable GpuTextureView emission;
     private static @Nullable GpuTextureView terrain;
     private static boolean failed;

@@ -43,7 +43,7 @@ void main() {
             float weight = clamp(reach - float(ring) + 1.0, 0.0, 1.0) / totalWeight(reach)
                     * nearPresence(tap.a);
             if (weight <= 0.0) continue;
-            float light  = texture(LightsSampler, uv).a;
+            float light  = emissionMode < 0 ? 0.0 : texture(LightsSampler, uv).a; // none for the hand
             cover  += weight * (1.0 + LIGHT_COVER * light);
             weight *= 1.0 + LIGHT_BOOST * light;
             sum += vec4(tap.rgb, 1.0) * weight;

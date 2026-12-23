@@ -56,7 +56,7 @@ public class DofConfigManager {
 		read(json, "cinematicBackground", v -> config.cinematicBackground = bool(v));
 		read(json, "quality", v -> config.quality = DofConfig.DofQuality.valueOf(v.getAsString()));
 		read(json, "bokehShape", v -> config.bokehShape = DofConfig.BokehShape.valueOf(v.getAsString()));
-		read(json, "nearBlurMode", v -> config.nearBlurMode = DofConfig.NearBlurMode.valueOf(v.getAsString()));
+		read(json, "nearBlurMode", v -> config.nearBlurMode = nearBlurMode(v.getAsString()));
 		read(json, "focusWidth", v -> config.focusWidth = inRange(v, 0.05f, 1.0f));
 		read(json, "focusHeight", v -> config.focusHeight = inRange(v, 0.05f, 1.0f));
 		read(json, "focusSpeedMultiplier", v -> config.focusSpeedMultiplier = inRange(v, 0.1f, 4.0f));
@@ -76,6 +76,11 @@ public class DofConfigManager {
 		} catch (RuntimeException e) {
 			DepthOfFieldMod.LOGGER.warn("Ignoring the setting {} = {}: {}", name, value, e.getMessage());
 		}
+	}
+
+	private static DofConfig.NearBlurMode nearBlurMode(String name) {
+		// It used to be only on or off, and on never included the hand.
+		return name.equals("ON") ? DofConfig.NearBlurMode.WORLD : DofConfig.NearBlurMode.valueOf(name);
 	}
 
 	private static boolean bool(JsonElement value) {

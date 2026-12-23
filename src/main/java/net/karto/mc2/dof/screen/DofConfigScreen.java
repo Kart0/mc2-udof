@@ -73,20 +73,24 @@ public class DofConfigScreen extends Screen {
         y += rowStep;
 
         // ── Near Blur ─────────────────────────────────────────────────────
-        this.addRenderableWidget(
+        CycleButton<DofConfig.NearBlurMode> nearBlurBtn =
                 CycleButton.<DofConfig.NearBlurMode>builder(
                                 mode -> switch (mode) {
                                     case OFF -> Component.translatable(
                                             "config.mc2_dof.near_blur.off");
-                                    case ON  -> Component.translatable(
-                                            "config.mc2_dof.near_blur.on");
+                                    case WORLD -> Component.translatable(
+                                            "config.mc2_dof.near_blur.world");
+                                    case WORLD_AND_HAND -> Component.translatable(
+                                            "config.mc2_dof.near_blur.world_and_hand");
                                 },
                                 () -> config.nearBlurMode
                         ).withValues(DofConfig.NearBlurMode.values())
                         .create(cx - 100, y, 200, 20,
                                 Component.translatable("config.mc2_dof.near_blur"),
-                                (btn, val) -> config.nearBlurMode = val)
-        );
+                                (btn, val) -> config.nearBlurMode = val);
+        nearBlurBtn.setTooltip(Tooltip.create(
+                Component.translatable("config.mc2_dof.near_blur_tooltip")));
+        this.addRenderableWidget(nearBlurBtn);
         y += rowStep;
 
         // ── Cinematic Background ─────────────────────────────────────────

@@ -1,0 +1,442 @@
+{
+  "targets": {
+    "near_1": {},
+    "nearblur_1": {},
+    "nearfill_1": {},
+    "final": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_near_prefilter",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "MainDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        }
+      ],
+      "output": "near_1",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {
+            "name": "viewWidth",
+            "type": "float",
+            "value": 1920.0
+          },
+          {
+            "name": "viewHeight",
+            "type": "float",
+            "value": 1080.0
+          },
+          {
+            "name": "hitDistance",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "blurAmount",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicRefDist",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "passIndex",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "nearPlane",
+            "type": "float",
+            "value": 0.05
+          },
+          {
+            "name": "farPlane",
+            "type": "float",
+            "value": 256.0
+          },
+          {
+            "name": "samples",
+            "type": "int",
+            "value": 4
+          },
+          {
+            "name": "blurIntensity",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "nearBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "nearSharp",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "bokehShape",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "lightStrength",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "emissionMode",
+            "type": "int",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_near_gaussian",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "near_1",
+          "bilinear": true
+        }
+      ],
+      "output": "nearblur_1",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {
+            "name": "viewWidth",
+            "type": "float",
+            "value": 1920.0
+          },
+          {
+            "name": "viewHeight",
+            "type": "float",
+            "value": 1080.0
+          },
+          {
+            "name": "hitDistance",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "blurAmount",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicRefDist",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "passIndex",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "nearPlane",
+            "type": "float",
+            "value": 0.05
+          },
+          {
+            "name": "farPlane",
+            "type": "float",
+            "value": 256.0
+          },
+          {
+            "name": "samples",
+            "type": "int",
+            "value": 4
+          },
+          {
+            "name": "blurIntensity",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "nearBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "nearSharp",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "bokehShape",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "lightStrength",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "emissionMode",
+            "type": "int",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_near_fill",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Near",
+          "target": "near_1",
+          "bilinear": true
+        }
+      ],
+      "output": "nearfill_1",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {
+            "name": "viewWidth",
+            "type": "float",
+            "value": 1920.0
+          },
+          {
+            "name": "viewHeight",
+            "type": "float",
+            "value": 1080.0
+          },
+          {
+            "name": "hitDistance",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "blurAmount",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicRefDist",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "passIndex",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "nearPlane",
+            "type": "float",
+            "value": 0.05
+          },
+          {
+            "name": "farPlane",
+            "type": "float",
+            "value": 256.0
+          },
+          {
+            "name": "samples",
+            "type": "int",
+            "value": 4
+          },
+          {
+            "name": "blurIntensity",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "nearBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "nearSharp",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "bokehShape",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "lightStrength",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "emissionMode",
+            "type": "int",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_near_composite",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Near",
+          "target": "nearblur_1",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "MainDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        },
+        {
+          "sampler_name": "Fill",
+          "target": "nearfill_1",
+          "bilinear": true
+        }
+      ],
+      "output": "final",
+      "uniforms": {
+        "DofParamsUniforms": [
+          {
+            "name": "viewWidth",
+            "type": "float",
+            "value": 1920.0
+          },
+          {
+            "name": "viewHeight",
+            "type": "float",
+            "value": 1080.0
+          },
+          {
+            "name": "hitDistance",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "blurAmount",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "cinematicRefDist",
+            "type": "float",
+            "value": 999.0
+          },
+          {
+            "name": "passIndex",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "nearPlane",
+            "type": "float",
+            "value": 0.05
+          },
+          {
+            "name": "farPlane",
+            "type": "float",
+            "value": 256.0
+          },
+          {
+            "name": "samples",
+            "type": "int",
+            "value": 4
+          },
+          {
+            "name": "blurIntensity",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "nearBlur",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "nearSharp",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "bokehShape",
+            "type": "int",
+            "value": 0
+          },
+          {
+            "name": "lightStrength",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "emissionMode",
+            "type": "int",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "final"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

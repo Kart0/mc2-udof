@@ -41,6 +41,6 @@ public class DofConfig {
     // El orden es el que recibe el shader: 0 círculo, 1 hexágono
     public enum BokehShape { CIRCULAR, HEXAGONAL }
     public BokehShape bokehShape = BokehShape.CIRCULAR;
-    public enum NearBlurMode { OFF, ON }
+    public enum NearBlurMode { OFF, WORLD, WORLD_AND_HAND }
     public NearBlurMode nearBlurMode = NearBlurMode.OFF;
 }
