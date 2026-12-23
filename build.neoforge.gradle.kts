@@ -9,10 +9,19 @@ stonecutter {
 		replace("location()", "identifier()")
 		replace("camera.getPosition()", "camera.position()")
 		replace("cam.getPosition()", "cam.position()")
-		replace("getMainCamera().getBlockPosition()", "getMainCamera().blockPosition()")
+		replace("camera.getBlockPosition()", "camera.blockPosition()")
 		replace("cam.getLookVector()", "cam.forwardVector()")
 		replace("cam.getLeftVector()", "cam.leftVector()")
 		replace("cam.getUpVector()", "cam.upVector()")
+	}
+	replacements.string(current.parsed >= "26.2") {
+		replace("client.screen", "client.gui.screen()")
+		replace("client.setScreen(", "client.gui.setScreen(")
+		replace("this.minecraft.setScreen(", "this.minecraft.gui.setScreen(")
+		replace("getInstance().setScreen(", "getInstance().gui.setScreen(")
+		replace("client.gameRenderer.getMainCamera()", "client.gameRenderer.mainCamera()")
+		replace("client.getMainRenderTarget()", "client.gameRenderer.mainRenderTarget()")
+		replace("getGameRenderState()", "gameRenderState()")
 	}
 	replacements.string(current.parsed >= "26.1.2") {
 		replace("GuiGraphics;", "GuiGraphicsExtractor;")

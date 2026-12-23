@@ -9,7 +9,7 @@ stonecutter {
 		replace("location()", "identifier()")
 		replace("camera.getPosition()", "camera.position()")
 		replace("cam.getPosition()", "cam.position()")
-		replace("getMainCamera().getBlockPosition()", "getMainCamera().blockPosition()")
+		replace("camera.getBlockPosition()", "camera.blockPosition()")
 		replace("cam.getLookVector()", "cam.forwardVector()")
 		replace("cam.getLeftVector()", "cam.leftVector()")
 		replace("cam.getUpVector()", "cam.upVector()")

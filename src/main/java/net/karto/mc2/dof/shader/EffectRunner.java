@@ -3,6 +3,9 @@ package net.karto.mc2.dof.shader;
 //? >=1.21.11 {
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+//? >=26.2 {
+/*import com.mojang.blaze3d.buffers.GpuBufferSlice;
+*///?}
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.karto.mc2.dof.DepthOfFieldMod;
@@ -48,7 +51,11 @@ final class EffectRunner {
         RenderTarget main = client.getMainRenderTarget();
         SmallTargets.fit(chain, main.width, main.height);
         int emissionMode = sharedLights ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS;
-        //? >=26.1 {
+        //? >=26.2 {
+        /*DepthRange depth = DepthRange.of(client.gameRenderer.getGameRenderState()
+                .levelRenderState.cameraRenderState.projectionMatrix,
+                RenderSystem.getDevice().getDeviceInfo().isZZeroToOne());
+        *///?} elif >=26.1 {
         /*DepthRange depth = DepthRange.of(client.gameRenderer.getGameRenderState()
                 .levelRenderState.cameraRenderState.projectionMatrix, false);
         *///?} else {
@@ -63,8 +70,12 @@ final class EffectRunner {
             if (!uniforms.containsKey(UBO_NAME)) continue; // the final copy to the screen
             SharedEmission.attach(pass.getInputs());
             GpuBuffer buffer = buffers[i].get(chain, uniforms);
+            //? >=26.2 {
+            /*try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
+            *///?} else {
             try (GpuBuffer.MappedView view = RenderSystem.getDevice()
                     .createCommandEncoder().mapBuffer(buffer, false, true)) {
+            //?}
                 values.write(view.data(), main.width, main.height, i, depth, emissionMode);
             } catch (RuntimeException e) {
                 if (buffers[i].resetIfClosed(e)) return;
@@ -72,6 +83,9 @@ final class EffectRunner {
             }
         }
         chain.process(main, ((GameRendererAccessor) client.gameRenderer).getResourcePool());
+        //? >=26.2 {
+        /*for (ManagedUniformBuffer buffer : buffers) buffer.rotate();
+        *///?}
     }
 
     static void reset() {

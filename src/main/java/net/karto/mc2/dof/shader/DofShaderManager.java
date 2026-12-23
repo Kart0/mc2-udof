@@ -289,7 +289,8 @@ public class DofShaderManager {
     private static float darknessAtCamera(Minecraft client) {
         // El End tiene luz de cielo máxima, pero es oscuro
         if (client.level.dimension() == Level.END) return 1.0f;
-        BlockPos pos = client.gameRenderer.getMainCamera().blockPosition();
+        Camera camera = client.gameRenderer.getMainCamera();
+        BlockPos pos = camera.blockPosition();
         int daylight = client.level.getBrightness(LightLayer.SKY, pos)
                 - skyDarken(client);
         return 1.0f - Mth.clamp((daylight - 5) / 6.0f, 0.0f, 1.0f);
