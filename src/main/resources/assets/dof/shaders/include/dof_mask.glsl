@@ -6,8 +6,8 @@ layout(std140) uniform DofParamsUniforms {
     float cinematicBlur;
     float cinematicRefDist;
     int   passIndex;
-    float nearPlane;
-    float farPlane;
+    float depthScale;    // turn the depth into blocks, see linearDepth
+    float depthOffset;
     int   samples;
     float blurIntensity;
     float nearBlur;
@@ -17,11 +17,12 @@ layout(std140) uniform DofParamsUniforms {
     int   emissionMode;
     float focusMargin;
     float handNear;
+    float skyDepth;      // depth of the sky: 1, or 0 where the game stores it reversed
 };
 
 float linearDepth(float rawDepth) {
-    if (rawDepth <= 0.0001) return 500.0;
-    return (nearPlane * farPlane) / (farPlane - rawDepth * (farPlane - nearPlane));
+    if (abs(rawDepth - skyDepth) >= 0.9999) return 500.0;
+    return depthScale / (rawDepth + depthOffset);
 }
 
 // How out of focus a pixel is, 0 to 1, leaving out the near blur. Same rules as the other styles.
@@ -47,7 +48,7 @@ float spread() {
 float nearAt(float rawDepth) {
     // Shader packs draw the hand with the world, flattened against the camera: nothing else is this
     // close (0.11 blocks). handNear is 1 without them.
-    if (handNear < 1.0 && rawDepth < 0.563) return handNear;
+    if (handNear < 1.0 && abs(rawDepth - skyDepth) > 0.437) return handNear;
     return 1.0 - smoothstep(nearSharp * 0.4, nearSharp, linearDepth(rawDepth));
 }
 

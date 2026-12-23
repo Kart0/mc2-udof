@@ -19,8 +19,8 @@ layout(std140) uniform DofParamsUniforms {
     float cinematicBlur;
     float cinematicRefDist;
     int   passIndex;
-    float nearPlane;
-    float farPlane;
+    float depthScale;    // turn the depth into blocks, see linearDepth
+    float depthOffset;
     int   bokehRings;
     float blurIntensity;
     float nearBlur;
@@ -30,6 +30,7 @@ layout(std140) uniform DofParamsUniforms {
     int   emissionMode;  // 0 find lights by brightness, 1 use Emission, 2 and TerrainEmission
     float focusMargin;   // 1 up to 8 blocks, then grows with the distance
     float handNear;
+    float skyDepth;      // depth of the sky: 1, or 0 where the game stores it reversed
 };
 
 in  vec2 texCoord;
@@ -44,8 +45,8 @@ const int   FILL_RINGS    = 2;
 #moj_import <dof:dof_shape.glsl>
 
 float linearDepth(float rawDepth) {
-    if (rawDepth <= 0.0001) return 500.0;
-    return (nearPlane * farPlane) / (farPlane - rawDepth * (farPlane - nearPlane));
+    if (abs(rawDepth - skyDepth) >= 0.9999) return 500.0;
+    return depthScale / (rawDepth + depthOffset);
 }
 
 // Same focus rules as dof_gaussian
@@ -81,7 +82,7 @@ float emittedLight(vec3 color) {
 // How much a pixel looks like a light. The screen has no real light values, so
 // strong colors (fire, lava, lanterns) count fully and plain white only a little.
 float guessedLight(vec3 color, float rawDepth) {
-    if (rawDepth >= 1.0) return 0.0; // sky
+    if (rawDepth == skyDepth) return 0.0;
     float high       = highest(color);
     float low        = min(color.r, min(color.g, color.b));
     float saturation = (high - low) / max(high, 0.001);

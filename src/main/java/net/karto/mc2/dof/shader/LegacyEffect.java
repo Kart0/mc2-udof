@@ -112,7 +112,7 @@ final class LegacyEffect implements AutoCloseable {
 
     // ── Drawing ───────────────────────────────────────────────────────────
 
-    void draw(RenderTarget main, EffectTargets targets, EffectValues values, float farPlane, int emissionMode) {
+    void draw(RenderTarget main, EffectTargets targets, EffectValues values, DepthRange depth, int emissionMode) {
         boolean depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
         int activeTexture = GlStateManager._getActiveTexture();
@@ -123,7 +123,7 @@ final class LegacyEffect implements AutoCloseable {
         GlStateManager._disableBlend();
         GlStateManager._colorMask(true, true, true, true);
         GlStateManager._glBindVertexArray(vertexArray);
-        uploadUniforms(main, values, farPlane, emissionMode);
+        uploadUniforms(main, values, depth, emissionMode);
 
         for (int i = 0; i < passes.size(); i++) {
             Pass pass = passes.get(i);
@@ -143,11 +143,11 @@ final class LegacyEffect implements AutoCloseable {
         main.bindWrite(true);
     }
 
-    private void uploadUniforms(RenderTarget main, EffectValues values, float farPlane, int emissionMode) {
+    private void uploadUniforms(RenderTarget main, EffectValues values, DepthRange depth, int emissionMode) {
         uniforms.clear();
         for (int i = 0; i < passes.size(); i++) {
             uniforms.position(i * uniformStride);
-            values.write(uniforms, main.width, main.height, i, farPlane, emissionMode);
+            values.write(uniforms, main.width, main.height, i, depth, emissionMode);
         }
         uniforms.clear();
         GlStateManager._glBindBuffer(GL31.GL_UNIFORM_BUFFER, uniformBuffer);

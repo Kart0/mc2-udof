@@ -11,8 +11,8 @@ layout(std140) uniform DofParamsUniforms {
     float cinematicBlur;
     float cinematicRefDist;
     int   passIndex;
-    float nearPlane;
-    float farPlane;
+    float depthScale;    // turn the depth into blocks, see linearDepth
+    float depthOffset;
     int   gaussianSamples;
     float blurIntensity;
     float nearBlur;
@@ -22,14 +22,15 @@ layout(std140) uniform DofParamsUniforms {
     int   emissionMode;
     float focusMargin; // 1 hasta 8 bloques; después crece con la distancia
     float handNear;
+    float skyDepth;      // depth of the sky: 1, or 0 where the game stores it reversed
 };
 
 in  vec2 texCoord;
 out vec4 fragColor;
 
 float linearDepth(float rawDepth) {
-    if (rawDepth <= 0.0001) return 500.0;
-    return (nearPlane * farPlane) / (farPlane - rawDepth * (farPlane - nearPlane));
+    if (abs(rawDepth - skyDepth) >= 0.9999) return 500.0;
+    return depthScale / (rawDepth + depthOffset);
 }
 
 vec3 circularGaussianBlur(vec2 uv, float radius) {

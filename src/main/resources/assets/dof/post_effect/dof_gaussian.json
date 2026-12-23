@@ -62,14 +62,14 @@
             "value": 0
           },
           {
-            "name": "nearPlane",
+            "name": "depthScale",
             "type": "float",
-            "value": 0.05
+            "value": -0.05
           },
           {
-            "name": "farPlane",
+            "name": "depthOffset",
             "type": "float",
-            "value": 256.0
+            "value": -1.0002
           },
           {
             "name": "gaussianSamples",
@@ -113,6 +113,11 @@
           },
           {
             "name": "handNear",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "skyDepth",
             "type": "float",
             "value": 1.0
           }
@@ -173,14 +178,14 @@
             "value": 0
           },
           {
-            "name": "nearPlane",
+            "name": "depthScale",
             "type": "float",
-            "value": 0.05
+            "value": -0.05
           },
           {
-            "name": "farPlane",
+            "name": "depthOffset",
             "type": "float",
-            "value": 256.0
+            "value": -1.0002
           },
           {
             "name": "gaussianSamples",
@@ -224,6 +229,11 @@
           },
           {
             "name": "handNear",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "skyDepth",
             "type": "float",
             "value": 1.0
           }
@@ -283,14 +293,14 @@
             "value": 0
           },
           {
-            "name": "nearPlane",
+            "name": "depthScale",
             "type": "float",
-            "value": 0.05
+            "value": -0.05
           },
           {
-            "name": "farPlane",
+            "name": "depthOffset",
             "type": "float",
-            "value": 256.0
+            "value": -1.0002
           },
           {
             "name": "samples",
@@ -334,6 +344,11 @@
           },
           {
             "name": "handNear",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "skyDepth",
             "type": "float",
             "value": 1.0
           }
@@ -389,14 +404,14 @@
             "value": 0
           },
           {
-            "name": "nearPlane",
+            "name": "depthScale",
             "type": "float",
-            "value": 0.05
+            "value": -0.05
           },
           {
-            "name": "farPlane",
+            "name": "depthOffset",
             "type": "float",
-            "value": 256.0
+            "value": -1.0002
           },
           {
             "name": "samples",
@@ -440,6 +455,11 @@
           },
           {
             "name": "handNear",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "skyDepth",
             "type": "float",
             "value": 1.0
           }
@@ -500,14 +520,14 @@
             "value": 0
           },
           {
-            "name": "nearPlane",
+            "name": "depthScale",
             "type": "float",
-            "value": 0.05
+            "value": -0.05
           },
           {
-            "name": "farPlane",
+            "name": "depthOffset",
             "type": "float",
-            "value": 256.0
+            "value": -1.0002
           },
           {
             "name": "samples",
@@ -551,6 +571,11 @@
           },
           {
             "name": "handNear",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "skyDepth",
             "type": "float",
             "value": 1.0
           }
@@ -620,14 +645,14 @@
             "value": 0
           },
           {
-            "name": "nearPlane",
+            "name": "depthScale",
             "type": "float",
-            "value": 0.05
+            "value": -0.05
           },
           {
-            "name": "farPlane",
+            "name": "depthOffset",
             "type": "float",
-            "value": 256.0
+            "value": -1.0002
           },
           {
             "name": "samples",
@@ -671,6 +696,11 @@
           },
           {
             "name": "handNear",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "skyDepth",
             "type": "float",
             "value": 1.0
           }

@@ -36,8 +36,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -46,7 +46,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -70,8 +71,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -80,7 +81,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -104,8 +106,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -114,7 +116,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -143,8 +146,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -153,7 +156,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -177,8 +181,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -187,7 +191,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -225,8 +230,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -235,7 +240,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -263,8 +269,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -273,7 +279,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -297,8 +304,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -307,7 +314,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -336,8 +344,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -346,7 +354,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -384,8 +393,8 @@
           { "name": "cinematicBlur", "type": "float", "value": 0.0 },
           { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
           { "name": "passIndex", "type": "int", "value": 0 },
-          { "name": "nearPlane", "type": "float", "value": 0.05 },
-          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "depthScale", "type": "float", "value": -0.05 },
+          { "name": "depthOffset", "type": "float", "value": -1.0002 },
           { "name": "samples", "type": "int", "value": 4 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
           { "name": "nearBlur", "type": "float", "value": 0.0 },
@@ -394,7 +403,8 @@
           { "name": "lightStrength", "type": "float", "value": 0.0 },
           { "name": "emissionMode", "type": "int", "value": 0 },
           { "name": "focusMargin", "type": "float", "value": 1.0 },
-          { "name": "handNear", "type": "float", "value": 1.0 }
+          { "name": "handNear", "type": "float", "value": 1.0 },
+          { "name": "skyDepth", "type": "float", "value": 1.0 }
         ]
       }
     },

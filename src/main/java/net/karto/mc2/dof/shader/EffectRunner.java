@@ -49,10 +49,10 @@ final class EffectRunner {
         SmallTargets.fit(chain, main.width, main.height);
         int emissionMode = sharedLights ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS;
         //? >=26.1 {
-        /*float farPlane = EffectValues.farPlane(client.gameRenderer.getGameRenderState()
-                .levelRenderState.cameraRenderState.projectionMatrix);
+        /*DepthRange depth = DepthRange.of(client.gameRenderer.getGameRenderState()
+                .levelRenderState.cameraRenderState.projectionMatrix, false);
         *///?} else {
-        float farPlane = EffectValues.farPlane(client.gameRenderer.getProjectionMatrix(70));
+        DepthRange depth = DepthRange.of(client.gameRenderer.getProjectionMatrix(70), false);
         //?}
 
         List<PostPass> passes = ((PostChainAccessor) chain).getPasses();
@@ -65,7 +65,7 @@ final class EffectRunner {
             GpuBuffer buffer = buffers[i].get(chain, uniforms);
             try (GpuBuffer.MappedView view = RenderSystem.getDevice()
                     .createCommandEncoder().mapBuffer(buffer, false, true)) {
-                values.write(view.data(), main.width, main.height, i, farPlane, emissionMode);
+                values.write(view.data(), main.width, main.height, i, depth, emissionMode);
             } catch (RuntimeException e) {
                 if (buffers[i].resetIfClosed(e)) return;
                 throw e;
@@ -143,7 +143,7 @@ final class EffectRunner {
 
         Minecraft client = Minecraft.getInstance();
         RenderTarget main = client.getMainRenderTarget();
-        effect.draw(main, TARGETS, values, EffectValues.farPlane(client.gameRenderer.getProjectionMatrix(70)),
+        effect.draw(main, TARGETS, values, DepthRange.of(client.gameRenderer.getProjectionMatrix(70), false),
                 sharedLights ? LIGHTS_BY_BRIGHTNESS : NO_LIGHTS);
     }
 

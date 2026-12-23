@@ -1,7 +1,5 @@
 package net.karto.mc2.dof.shader;
 
-import org.joml.Matrix4fc;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
@@ -23,15 +21,8 @@ record EffectValues(
         float focusMargin,
         float handNear
 ) {
-    /** 18 values of 4 bytes, in blocks of 16. */
+    /** 19 values of 4 bytes, in blocks of 16. */
     static final int SIZE = 80;
-
-    private static final float NEAR_PLANE = 0.05f; // the one of GameRenderer.getProjectionMatrix
-
-    /** How far the camera sees, whatever its field of view: with a shader pack, Iris moves it further away. */
-    static float farPlane(Matrix4fc projection) {
-        return projection.m32() / (projection.m22() + 1.0f);
-    }
 
     /** For the hand's own effect, where everything with depth is the hand. */
     EffectValues withNear(float blur, float sharp) {
@@ -40,7 +31,7 @@ record EffectValues(
     }
 
     /** In the order of DofParamsUniforms, in the shaders. */
-    void write(ByteBuffer buffer, int viewWidth, int viewHeight, int passIndex, float farPlane, int emissionMode) {
+    void write(ByteBuffer buffer, int viewWidth, int viewHeight, int passIndex, DepthRange depth, int emissionMode) {
         buffer.order(ByteOrder.nativeOrder())
                 .putFloat(viewWidth)
                 .putFloat(viewHeight)
@@ -49,8 +40,8 @@ record EffectValues(
                 .putFloat(cinematicBlur)
                 .putFloat(cinematicRefDistance)
                 .putInt(passIndex)
-                .putFloat(NEAR_PLANE)
-                .putFloat(farPlane)
+                .putFloat(depth.scale())
+                .putFloat(depth.offset())
                 .putInt(samples)
                 .putFloat(blurIntensity)
                 .putFloat(nearBlur)
@@ -59,6 +50,7 @@ record EffectValues(
                 .putFloat(lightStrength)
                 .putInt(emissionMode)
                 .putFloat(focusMargin)
-                .putFloat(handNear);
+                .putFloat(handNear)
+                .putFloat(depth.sky());
     }
 }
