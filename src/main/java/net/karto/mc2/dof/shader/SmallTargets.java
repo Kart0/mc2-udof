@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.shader;
 
+//? >=1.21.11 {
+
 import net.karto.mc2.dof.mixin.PostChainAccessor;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.PostChainConfig.InternalTarget;
@@ -35,3 +37,4 @@ final class SmallTargets {
 				target.persistent(), target.clearColor());
 	}
 }
+//?}

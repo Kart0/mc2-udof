@@ -7,6 +7,12 @@ stonecutter {
 	replacements.string(current.parsed >= "1.21.11") {
 		replace("ResourceLocation", "Identifier")
 		replace("location()", "identifier()")
+		replace("camera.getPosition()", "camera.position()")
+		replace("cam.getPosition()", "cam.position()")
+		replace("getMainCamera().getBlockPosition()", "getMainCamera().blockPosition()")
+		replace("cam.getLookVector()", "cam.forwardVector()")
+		replace("cam.getLeftVector()", "cam.leftVector()")
+		replace("cam.getUpVector()", "cam.upVector()")
 	}
 	replacements.string(current.parsed >= "26.1.2") {
 		replace("FabricDataOutput", "FabricPackOutput")

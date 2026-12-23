@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.mixin;
 
+//? >=1.21.11 {
+
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import net.minecraft.client.renderer.PostPass;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
@@ -15,3 +17,4 @@ public interface PostPassAccessor {
     @Accessor Map<String, GpuBuffer> getCustomUniforms();
     @Accessor List<PostPass.Input> getInputs();
 }
+//?}

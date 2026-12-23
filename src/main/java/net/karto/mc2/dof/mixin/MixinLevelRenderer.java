@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.mixin;
 
+//? >=1.21.11 {
+
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import net.minecraft.client.Camera;
@@ -36,3 +38,4 @@ public class MixinLevelRenderer {
         DofShaderManager.applyDof();
     }
 }
+//?}

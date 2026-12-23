@@ -7,8 +7,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+//? >=1.21.11 {
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+//?} else {
+/*import com.mojang.blaze3d.platform.InputConstants;
+*///?}
 import net.minecraft.network.chat.Component;
 
 public class FocusCalibrationScreen extends Screen {
@@ -217,17 +221,67 @@ public class FocusCalibrationScreen extends Screen {
         if (resetButton != null) resetButton.visible = hasChanges;
     }
 
+    //? >=1.21.11 {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean bl) {
-        if (event.button() != 0)
-            return super.mouseClicked(event, bl);
+        return startDrag(event.x(), event.y(), event.button())
+                || super.mouseClicked(event, bl);
+    }
 
-        // En modo cursor no hay sliders — pasamos directo
-        if (config.cursorFocus)
-            return super.mouseClicked(event, bl);
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event,
+                                double deltaX, double deltaY) {
+        return drag(event.x(), event.y())
+                || super.mouseDragged(event, deltaX, deltaY);
+    }
 
-        double mouseX = event.x();
-        double mouseY = event.y();
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        stopDrag();
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.isEscape()) {
+            saveAndClose();
+            return true;
+        }
+        return super.keyPressed(keyEvent);
+    }
+    //?} else {
+    /*@Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return startDrag(mouseX, mouseY, button)
+                || super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button,
+                                double deltaX, double deltaY) {
+        return drag(mouseX, mouseY)
+                || super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        stopDrag();
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == InputConstants.KEY_ESCAPE) {
+            saveAndClose();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+    *///?}
+
+    private boolean startDrag(double mouseX, double mouseY, int button) {
+        // En modo cursor no hay sliders
+        if (button != 0 || config.cursorFocus) return false;
 
         int wx = widthSliderX();
         int wy = widthSliderY();
@@ -251,46 +305,37 @@ public class FocusCalibrationScreen extends Screen {
             return true;
         }
 
-        return super.mouseClicked(event, bl);
+        return false;
     }
 
-    @Override
-    public boolean mouseDragged(MouseButtonEvent event,
-                                double deltaX, double deltaY) {
+    private boolean drag(double mouseX, double mouseY) {
         if (!config.cursorFocus) {
             if (draggingWidth) {
                 config.focusWidth = handleToWidth(
-                        (float)(event.x() - widthSliderX()));
+                        (float)(mouseX - widthSliderX()));
                 DofShaderManager.RECT_HALF_W = config.focusWidth;
                 markChanged();
                 return true;
             }
             if (draggingHeight) {
                 config.focusHeight = handleToHeight(
-                        (float)(event.y() - heightSliderY()));
+                        (float)(mouseY - heightSliderY()));
                 DofShaderManager.RECT_HALF_H = config.focusHeight;
                 markChanged();
                 return true;
             }
         }
-        return super.mouseDragged(event, deltaX, deltaY);
+        return false;
     }
 
-    @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
+    private void stopDrag() {
         draggingWidth  = false;
         draggingHeight = false;
-        return super.mouseReleased(event);
     }
 
-    @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.isEscape()) {
-            DofConfigManager.saveConfig();
-            Minecraft.getInstance().setScreen(parent);
-            return true;
-        }
-        return super.keyPressed(keyEvent);
+    private void saveAndClose() {
+        DofConfigManager.saveConfig();
+        Minecraft.getInstance().setScreen(parent);
     }
 
     @Override public boolean isPauseScreen()    { return false; }

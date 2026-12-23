@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.shader;
 
+//? >=1.21.11 {
+
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -101,3 +103,19 @@ final class EffectRunner {
         }
     }
 }
+//?} else {
+/*import net.minecraft.resources.ResourceLocation;
+
+/^* Nothing is drawn here yet: the effects of this version come next. ^/
+final class EffectRunner {
+
+    private EffectRunner() {
+    }
+
+    static void run(ResourceLocation effect, EffectValues values, boolean sharedLights) {
+    }
+
+    static void reset() {
+    }
+}
+*///?}

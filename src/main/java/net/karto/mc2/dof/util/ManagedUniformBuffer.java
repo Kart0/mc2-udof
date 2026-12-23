@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.util;
 
+//? >=1.21.11 {
+
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.PostChain;
@@ -59,3 +61,4 @@ public class ManagedUniformBuffer {
         lastChain = null;
     }
 }
+//?}

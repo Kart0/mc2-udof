@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.function.DoubleConsumer;
+import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
@@ -59,7 +60,7 @@ public class DofConfigScreen extends Screen {
 
         // ── Enable DoF ────────────────────────────────────────────────────
         this.addRenderableWidget(
-                CycleButton.booleanBuilder(
+                booleanButton(
                         Component.translatable("config.mc2_dof.on"),
                         Component.translatable("config.mc2_dof.off"),
                         config.enabled
@@ -74,7 +75,7 @@ public class DofConfigScreen extends Screen {
 
         // ── Focus Distance ────────────────────────────────────────────────
         this.addRenderableWidget(
-                CycleButton.booleanBuilder(
+                booleanButton(
                         Component.translatable("config.mc2_dof.focus_distance.infinite"),
                         Component.translatable("config.mc2_dof.focus_distance.normal"),
                         config.infiniteFocus
@@ -88,7 +89,7 @@ public class DofConfigScreen extends Screen {
 
         // ── Near Blur ─────────────────────────────────────────────────────
         CycleButton<DofConfig.NearBlurMode> nearBlurBtn =
-                CycleButton.<DofConfig.NearBlurMode>builder(
+                cycleButton(
                                 mode -> switch (mode) {
                                     case OFF -> Component.translatable(
                                             "config.mc2_dof.near_blur.off");
@@ -97,7 +98,7 @@ public class DofConfigScreen extends Screen {
                                     case WORLD_AND_PLAYER -> Component.translatable(
                                             "config.mc2_dof.near_blur.world_and_player");
                                 },
-                                () -> config.nearBlurMode
+                                config.nearBlurMode
                         ).withValues(DofConfig.NearBlurMode.values())
                         .create(cx - 100, y, 200, 20,
                                 Component.translatable("config.mc2_dof.near_blur"),
@@ -108,7 +109,7 @@ public class DofConfigScreen extends Screen {
         y += rowStep;
 
         // ── Cinematic Background ─────────────────────────────────────────
-        CycleButton<Boolean> cinematicBtn = CycleButton.booleanBuilder(
+        CycleButton<Boolean> cinematicBtn = booleanButton(
                 Component.translatable("config.mc2_dof.on"),
                 Component.translatable("config.mc2_dof.off"),
                 config.cinematicBackground
@@ -122,7 +123,7 @@ public class DofConfigScreen extends Screen {
 
         // ── Show Focus Objective ──────────────────────────────────────────
         this.addRenderableWidget(
-                CycleButton.booleanBuilder(
+                booleanButton(
                         Component.translatable("config.mc2_dof.on"),
                         Component.translatable("config.mc2_dof.off"),
                         config.showFocusRect
@@ -148,7 +149,7 @@ public class DofConfigScreen extends Screen {
 
         // Style — tooltip nativo con Performance/Balanced/Quality
         styleButton =
-                CycleButton.<DofConfig.DofQuality>builder(
+                cycleButton(
                                 q -> switch (q) {
                                     case PERFORMANCE -> Component.translatable(
                                             "config.mc2_dof.style.dual_kawase");
@@ -157,7 +158,7 @@ public class DofConfigScreen extends Screen {
                                     case QUALITY     -> Component.translatable(
                                             "config.mc2_dof.style.bokeh");
                                 },
-                                () -> config.quality
+                                config.quality
                         ).withValues(DofConfig.DofQuality.values())
                         .create(cx - 100, blurStyleY, STYLE_WIDTH, 20,
                                 Component.translatable("config.mc2_dof.style"),
@@ -170,14 +171,14 @@ public class DofConfigScreen extends Screen {
         this.addRenderableWidget(styleButton);
 
         // Forma de las luces — solo con Bokeh, en el lugar que cede Style
-        shapeButton = CycleButton.<DofConfig.BokehShape>builder(
+        shapeButton = cycleButton(
                         shape -> switch (shape) {
                             case CIRCULAR  -> Component.translatable(
                                     "config.mc2_dof.shape.circle");
                             case HEXAGONAL -> Component.translatable(
                                     "config.mc2_dof.shape.hexagon");
                         },
-                        () -> config.bokehShape
+                        config.bokehShape
                 ).withValues(DofConfig.BokehShape.values())
                 .displayOnlyValue()
                 .create(cx - 5, blurStyleY, 60, 20,
@@ -282,6 +283,23 @@ public class DofConfigScreen extends Screen {
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────
+
+    private static CycleButton.Builder<Boolean> booleanButton(Component on, Component off,
+                                                              boolean initial) {
+        //? >=1.21.11 {
+        return CycleButton.booleanBuilder(on, off, initial);
+        //?} else {
+        /*return CycleButton.booleanBuilder(on, off).withInitialValue(initial);
+        *///?}
+    }
+
+    private static <T> CycleButton.Builder<T> cycleButton(Function<T, Component> text, T initial) {
+        //? >=1.21.11 {
+        return CycleButton.builder(text, initial);
+        //?} else {
+        /*return CycleButton.builder(text).withInitialValue(initial);
+        *///?}
+    }
 
     private void computeLayout() {
         int steps     = ROW_COUNT - 1;

@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.mixin;
 
+//? >=1.21.11 {
+
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.karto.mc2.dof.shader.DofShaderManager;
 import net.minecraft.client.renderer.GameRenderer;
@@ -21,3 +23,4 @@ public class MixinGameRenderer {
         DofShaderManager.applyHandBlur();
     }
 }
+//?}

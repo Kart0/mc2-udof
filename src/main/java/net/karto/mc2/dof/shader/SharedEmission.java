@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.shader;
 
+//? >=1.21.11 {
+
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
@@ -107,3 +109,4 @@ final class SharedEmission {
         }
     }
 }
+//?}

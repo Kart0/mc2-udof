@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.mixin;
 
+//? >=1.21.11 {
+
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.PostChainConfig;
 import net.minecraft.client.renderer.PostPass;
@@ -19,3 +21,4 @@ public interface PostChainAccessor {
     @Accessor Map<Identifier, PostChainConfig.InternalTarget> getInternalTargets();
     @Mutable @Accessor void setInternalTargets(Map<Identifier, PostChainConfig.InternalTarget> targets);
 }
+//?}

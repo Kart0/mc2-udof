@@ -4,7 +4,11 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
+//? >=1.21.11 {
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+//?} else {
+/*import net.minecraft.client.renderer.RenderType;
+*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -141,7 +145,7 @@ public class DofShaderManager {
         CameraType cameraType = client.options.getCameraType();
         Camera     camera     = client.gameRenderer.getMainCamera();
 
-        float realFov = ((GameRendererAccessor) client.gameRenderer)
+        float realFov = (float) ((GameRendererAccessor) client.gameRenderer)
                 .invokeFov(camera, 1.0f, true);
 
         float baseFov = client.options.fov().get();
@@ -472,8 +476,12 @@ public class DofShaderManager {
             var pos   = bhr.getBlockPos();
             var state = client.level.getBlockState(pos);
             if (!state.isCollisionShapeFullBlock(client.level, pos)) return true;
-            return ItemBlockRenderTypes.getChunkRenderType(state)
-                    == ChunkSectionLayer.CUTOUT;
+            var layer = ItemBlockRenderTypes.getChunkRenderType(state);
+            //? >=1.21.11 {
+            return layer == ChunkSectionLayer.CUTOUT;
+            //?} else {
+            /*return layer == RenderType.cutout() || layer == RenderType.cutoutMipped();
+            *///?}
         } catch (Exception e) {
             return false;
         }

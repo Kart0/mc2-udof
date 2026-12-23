@@ -21,7 +21,11 @@ public class DofKeyMappings {
 
 	private static KeyMapping unbound(String name) {
 		return new KeyMapping(name, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(),
+				//? >=1.21.11 {
 				KeyMapping.Category.MISC);
+				//?} else {
+				/*KeyMapping.CATEGORY_MISC);
+				*///?}
 	}
 
 	public static void tick(Minecraft client) {
