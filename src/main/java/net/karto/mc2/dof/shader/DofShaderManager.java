@@ -291,8 +291,22 @@ public class DofShaderManager {
         if (client.level.dimension() == Level.END) return 1.0f;
         BlockPos pos = client.gameRenderer.getMainCamera().blockPosition();
         int daylight = client.level.getBrightness(LightLayer.SKY, pos)
-                - client.level.getSkyDarken();
+                - skyDarken(client);
         return 1.0f - Mth.clamp((daylight - 5) / 6.0f, 0.0f, 1.0f);
+    }
+
+    // Cuánta luz le quitan al cielo la noche y la lluvia: 0 de día, 11 a medianoche
+    private static int skyDarken(Minecraft client) {
+        //? >=1.21.11 {
+        return client.level.getSkyDarken();
+        //?} else {
+        /*// Aquí el cliente solo lo calcula al entrar al mundo, y se queda en "de día": misma cuenta que el juego
+        float sun = 0.5f + 2.0f * Mth.clamp(
+                Mth.cos(client.level.getTimeOfDay(1.0f) * Mth.TWO_PI), -0.25f, 0.25f);
+        float rain = 1.0f - client.level.getRainLevel(1.0f) * 5.0f / 16.0f;
+        float thunder = 1.0f - client.level.getThunderLevel(1.0f) * 5.0f / 16.0f;
+        return (int) ((1.0f - sun * rain * thunder) * 11.0f);
+        *///?}
     }
 
     // ── Velocidad de transición + ejecución del shader ────────────────────
