@@ -364,9 +364,12 @@ public class DofShaderManager {
                                        CameraType cameraType) {
         // En la vista frontal lo enfocado es siempre el jugador
         boolean front = cameraType == CameraType.THIRD_PERSON_FRONT;
-        float target = config.nearBlurMode != DofConfig.NearBlurMode.OFF
-                && (hasTarget || front) ? NEAR_BLUR : 0.0f;
-        smoothedNearBlur += (target - smoothedNearBlur) * smoothing(smoothSpeed);
+        boolean enabled = config.nearBlurMode != DofConfig.NearBlurMode.OFF;
+        float target = enabled && (hasTarget || front) ? NEAR_BLUR : 0.0f;
+        // Al apagar la opción se va enseguida, aunque se siga enfocando algo:
+        // la velocidad de enfoque es lenta y parecería que no se apagó
+        smoothedNearBlur += (target - smoothedNearBlur)
+                * smoothing(enabled ? smoothSpeed : SPEED_FADEOUT);
 
         float focus = front ? cinematicRefDistance : focusDistance;
         nearSharpDistance = focus * NEAR_SHARP_FRACTION;
