@@ -54,23 +54,9 @@ void main() {
 
     float diff = pixelDist - hitDistance;
 
-    float blurMask = 0.0;
-    if (diff > 2.0) {
-        blurMask = 1.0;
-    } else if (diff > 0.0) {
-        blurMask = diff / 2.0;
-    }
-
-    if (nearBlur > 0.5 && diff < 0.0) {
-        float frontDiff = -diff;
-        float frontMask;
-        if (frontDiff > 2.0) {
-            frontMask = 1.0;
-        } else {
-            frontMask = frontDiff / 2.0;
-        }
-        blurMask = max(blurMask, frontMask);
-    }
+    // Nítido hasta 2 bloques de lo enfocado, desenfoque completo desde 5
+    float blurMask = smoothstep(2.0, 5.0, diff);
+    if (nearBlur > 0.5) blurMask = max(blurMask, smoothstep(2.0, 5.0, -diff));
 
     float normalBlur = blurMask * blurAmount;
 

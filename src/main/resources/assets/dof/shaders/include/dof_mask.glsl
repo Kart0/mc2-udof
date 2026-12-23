@@ -23,7 +23,7 @@ float blurAt(float rawDepth) {
     float dist = linearDepth(rawDepth);
     float diff = dist - hitDistance;
     if (nearBlur > 0.5) diff = abs(diff);
-    float focus = clamp(diff / 2.0, 0.0, 1.0) * blurAmount;
+    float focus = smoothstep(2.0, 5.0, diff) * blurAmount;
     float cinematic = smoothstep(6.0, 9.5, dist - cinematicRefDist) * cinematicBlur;
     return min(focus + cinematic, 1.0); // one fades out while the other comes in
 }
