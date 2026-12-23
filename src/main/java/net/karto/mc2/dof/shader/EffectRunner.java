@@ -104,18 +104,66 @@ final class EffectRunner {
     }
 }
 //?} else {
-/*import net.minecraft.resources.ResourceLocation;
+/*import com.mojang.blaze3d.pipeline.RenderTarget;
+import net.karto.mc2.dof.DepthOfFieldMod;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 
-/^* Nothing is drawn here yet: the effects of this version come next. ^/
+import java.io.IOException;
+import java.io.Reader;
+import java.util.HashMap;
+import java.util.Map;
+
+/^*
+ * Draws the effects of {@code post_effect/} over the finished image. The game's own post effects are
+ * too old here to read those files, so {@link LegacyEffect} does it.
+ ^/
 final class EffectRunner {
+
+    // Values of the shader's emissionMode. Vanilla Atmosphere is not on this version
+    private static final int LIGHTS_BY_BRIGHTNESS = 0;
+    private static final int NO_LIGHTS = -1;
+
+    // With a null for each effect that failed, so it is not tried again until the packs reload
+    private static final Map<ResourceLocation, LegacyEffect> EFFECTS = new HashMap<>();
+    private static final EffectTargets TARGETS = new EffectTargets();
 
     private EffectRunner() {
     }
 
-    static void run(ResourceLocation effect, EffectValues values, boolean sharedLights) {
+    static void run(ResourceLocation id, EffectValues values, boolean sharedLights) {
+        if (!EFFECTS.containsKey(id)) EFFECTS.put(id, load(id));
+        LegacyEffect effect = EFFECTS.get(id);
+        if (effect == null) return;
+
+        Minecraft client = Minecraft.getInstance();
+        RenderTarget main = client.getMainRenderTarget();
+        effect.draw(main, TARGETS, values, client.gameRenderer.getDepthFar(),
+                sharedLights ? LIGHTS_BY_BRIGHTNESS : NO_LIGHTS);
     }
 
     static void reset() {
+        for (LegacyEffect effect : EFFECTS.values()) if (effect != null) effect.close();
+        EFFECTS.clear();
+        TARGETS.close();
+    }
+
+    private static LegacyEffect load(ResourceLocation id) {
+        try {
+            return new LegacyEffect(id, EffectRunner::read);
+        } catch (IOException | RuntimeException e) {
+            DepthOfFieldMod.LOGGER.error("Failed to load the shader {}", id, e);
+            return null;
+        }
+    }
+
+    private static String read(ResourceLocation file) throws IOException {
+        try (Reader reader = Minecraft.getInstance().getResourceManager().openAsReader(file)) {
+            StringBuilder text = new StringBuilder();
+            char[] part = new char[4096];
+            for (int length; (length = reader.read(part)) >= 0; ) text.append(part, 0, length);
+            return text.toString();
+        }
     }
 }
 *///?}

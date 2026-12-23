@@ -38,4 +38,24 @@ public class MixinLevelRenderer {
         DofShaderManager.applyDof();
     }
 }
-//?}
+//?} else {
+/*import dev.kikugie.fletching_table.annotation.MixinEnvironment;
+import net.karto.mc2.dof.shader.DofShaderManager;
+import net.minecraft.client.renderer.LevelRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(LevelRenderer.class)
+@MixinEnvironment(type = MixinEnvironment.Env.CLIENT)
+public class MixinLevelRenderer {
+
+    // By then particles, clouds and weather are in the image, and the depth is still the world's:
+    // the game clears it right after, for the hand
+    @Inject(method = "renderLevel", at = @At("TAIL"))
+    private void mc2dof$afterEverything(CallbackInfo ci) {
+        DofShaderManager.applyDof();
+    }
+}
+*///?}

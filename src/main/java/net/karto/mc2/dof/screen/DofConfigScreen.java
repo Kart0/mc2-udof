@@ -90,6 +90,7 @@ public class DofConfigScreen extends Screen {
         // ── Near Blur ─────────────────────────────────────────────────────
         CycleButton<DofConfig.NearBlurMode> nearBlurBtn =
                 cycleButton(
+                                DofConfig.NearBlurMode.values(),
                                 mode -> switch (mode) {
                                     case OFF -> Component.translatable(
                                             "config.mc2_dof.near_blur.off");
@@ -99,8 +100,7 @@ public class DofConfigScreen extends Screen {
                                             "config.mc2_dof.near_blur.world_and_player");
                                 },
                                 config.nearBlurMode
-                        ).withValues(DofConfig.NearBlurMode.values())
-                        .create(cx - 100, y, 200, 20,
+                        ).create(cx - 100, y, 200, 20,
                                 Component.translatable("config.mc2_dof.near_blur"),
                                 (btn, val) -> config.nearBlurMode = val);
         nearBlurBtn.setTooltip(Tooltip.create(
@@ -150,6 +150,7 @@ public class DofConfigScreen extends Screen {
         // Style — tooltip nativo con Performance/Balanced/Quality
         styleButton =
                 cycleButton(
+                                DofConfig.DofQuality.values(),
                                 q -> switch (q) {
                                     case PERFORMANCE -> Component.translatable(
                                             "config.mc2_dof.style.dual_kawase");
@@ -159,8 +160,7 @@ public class DofConfigScreen extends Screen {
                                             "config.mc2_dof.style.bokeh");
                                 },
                                 config.quality
-                        ).withValues(DofConfig.DofQuality.values())
-                        .create(cx - 100, blurStyleY, STYLE_WIDTH, 20,
+                        ).create(cx - 100, blurStyleY, STYLE_WIDTH, 20,
                                 Component.translatable("config.mc2_dof.style"),
                                 (btn, val) -> {
                                     config.quality = val;
@@ -172,6 +172,7 @@ public class DofConfigScreen extends Screen {
 
         // Forma de las luces — solo con Bokeh, en el lugar que cede Style
         shapeButton = cycleButton(
+                        DofConfig.BokehShape.values(),
                         shape -> switch (shape) {
                             case CIRCULAR  -> Component.translatable(
                                     "config.mc2_dof.shape.circle");
@@ -179,8 +180,7 @@ public class DofConfigScreen extends Screen {
                                     "config.mc2_dof.shape.hexagon");
                         },
                         config.bokehShape
-                ).withValues(DofConfig.BokehShape.values())
-                .displayOnlyValue()
+                ).displayOnlyValue()
                 .create(cx - 5, blurStyleY, 60, 20,
                         Component.translatable("config.mc2_dof.shape_tooltip"),
                         (btn, val) -> config.bokehShape = val);
@@ -293,11 +293,13 @@ public class DofConfigScreen extends Screen {
         *///?}
     }
 
-    private static <T> CycleButton.Builder<T> cycleButton(Function<T, Component> text, T initial) {
+    private static <T> CycleButton.Builder<T> cycleButton(T[] values, Function<T, Component> text,
+                                                          T initial) {
         //? >=1.21.11 {
-        return CycleButton.builder(text, initial);
+        return CycleButton.builder(text, initial).withValues(values);
         //?} else {
-        /*return CycleButton.builder(text).withInitialValue(initial);
+        /*// Los valores van antes: el botón busca entre ellos la posición del inicial en ese momento
+        return CycleButton.builder(text).withValues(values).withInitialValue(initial);
         *///?}
     }
 
