@@ -46,6 +46,9 @@ neoForge {
 			gameDirectory = file("run/")
 			ideName = "NeoForge Client (${stonecutter.current.version})"
 			programArgument("--username=Dev")
+			// To test with Iris: only in the dev game, NeoForge checks every draw in a way that crashes with a
+			// shader pack. On 1.21.11 Iris also needs enableB3DValidationLayer = false in run/config/neoforge-client.toml.
+			systemProperty("neoforge.disableGlValidation", "true")
 			jvmArguments.addAll(devJvmArgs)
 		}
 		register("server") {
