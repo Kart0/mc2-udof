@@ -36,6 +36,7 @@
   "config.mc2_dof.focus_distance": "Distância de foco",
   "config.mc2_dof.focus_distance.normal": "Normal",
   "config.mc2_dof.focus_distance.infinite": "Infinita",
+  "config.mc2_dof.focus_distance.infinite_tooltip": "Foca a qualquer distância.\nNão é recomendado com Desfoque próximo.\nConsome um pouco mais que a normal.",
   "config.mc2_dof.near_blur": "Desfoque próximo",
   "config.mc2_dof.near_blur.off": "Desligado",
   "config.mc2_dof.near_blur.world": "Ambiente",

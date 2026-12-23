@@ -78,6 +78,8 @@ public class DofConfigScreen extends Screen {
                         Component.translatable("config.mc2_dof.focus_distance.infinite"),
                         Component.translatable("config.mc2_dof.focus_distance.normal"),
                         config.infiniteFocus
+                ).withTooltip(infinite -> infinite ? Tooltip.create(Component.translatable(
+                        "config.mc2_dof.focus_distance.infinite_tooltip")) : null
                 ).create(cx - 100, y, 200, 20,
                         Component.translatable("config.mc2_dof.focus_distance"),
                         (btn, val) -> config.infiniteFocus = val)
