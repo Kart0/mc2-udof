@@ -48,6 +48,12 @@ final class EffectRunner {
         RenderTarget main = client.getMainRenderTarget();
         SmallTargets.fit(chain, main.width, main.height);
         int emissionMode = sharedLights ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS;
+        //? >=26.1 {
+        /*float farPlane = EffectValues.farPlane(client.gameRenderer.getGameRenderState()
+                .levelRenderState.cameraRenderState.projectionMatrix);
+        *///?} else {
+        float farPlane = EffectValues.farPlane(client.gameRenderer.getProjectionMatrix(70));
+        //?}
 
         List<PostPass> passes = ((PostChainAccessor) chain).getPasses();
         ManagedUniformBuffer[] buffers = buffersOf(effect, passes.size());
@@ -59,8 +65,7 @@ final class EffectRunner {
             GpuBuffer buffer = buffers[i].get(chain, uniforms);
             try (GpuBuffer.MappedView view = RenderSystem.getDevice()
                     .createCommandEncoder().mapBuffer(buffer, false, true)) {
-                values.write(view.data(), main.width, main.height, i,
-                        EffectValues.farPlane(client.gameRenderer.getProjectionMatrix(70)), emissionMode);
+                values.write(view.data(), main.width, main.height, i, farPlane, emissionMode);
             } catch (RuntimeException e) {
                 if (buffers[i].resetIfClosed(e)) return;
                 throw e;

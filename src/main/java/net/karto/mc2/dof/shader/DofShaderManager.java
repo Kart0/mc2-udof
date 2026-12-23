@@ -3,12 +3,6 @@ package net.karto.mc2.dof.shader;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-//? >=1.21.11 {
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-//?} else {
-/*import net.minecraft.client.renderer.RenderType;
-*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -28,7 +22,9 @@ import net.karto.mc2.dof.DepthOfFieldMod;
 import net.karto.mc2.dof.compat.ShaderPacks;
 import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
+//? <26.1 {
 import net.karto.mc2.dof.mixin.GameRendererAccessor;
+//?}
 
 import java.util.Arrays;
 import java.util.List;
@@ -169,8 +165,12 @@ public class DofShaderManager {
         CameraType cameraType = client.options.getCameraType();
         Camera     camera     = client.gameRenderer.getMainCamera();
 
+        //? >=26.1 {
+        /*float realFov = camera.getFov();
+        *///?} else {
         float realFov = (float) ((GameRendererAccessor) client.gameRenderer)
                 .invokeFov(camera, 1.0f, true);
+        //?}
 
         // De la mitad de la pantalla a dirección del rayo: así los rayos salen por donde se
         // ve el recuadro, con cualquier FOV, zoom y forma de ventana
@@ -469,13 +469,8 @@ public class DofShaderManager {
         try {
             var pos   = bhr.getBlockPos();
             var state = client.level.getBlockState(pos);
-            if (!state.isCollisionShapeFullBlock(client.level, pos)) return true;
-            var layer = ItemBlockRenderTypes.getChunkRenderType(state);
-            //? >=1.21.11 {
-            return layer == ChunkSectionLayer.CUTOUT;
-            //?} else {
-            /*return layer == RenderType.cutout() || layer == RenderType.cutoutMipped();
-            *///?}
+            return !state.isCollisionShapeFullBlock(client.level, pos)
+                    || CutoutBlocks.contains(state);
         } catch (Exception e) {
             return false;
         }

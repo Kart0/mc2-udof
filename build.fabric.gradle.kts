@@ -16,6 +16,15 @@ stonecutter {
 	}
 	replacements.string(current.parsed >= "26.1.2") {
 		replace("FabricDataOutput", "FabricPackOutput")
+		replace("GuiGraphics;", "GuiGraphicsExtractor;")
+		replace("GuiGraphics g", "GuiGraphicsExtractor g")
+		replace("public void render(", "public void extractRenderState(")
+		replace("super.render(", "super.extractRenderState(")
+		replace("public void renderBackground(", "public void extractBackground(")
+		replace("g.drawString(", "g.text(")
+		replace("keybinding.v1.KeyBindingHelper", "keymapping.v1.KeyMappingHelper")
+		replace("KeyBindingHelper::registerKeyBinding", "KeyMappingHelper::registerKeyMapping")
+		replace("ClientCommandManager.literal", "ClientCommands.literal")
 	}
 }
 
