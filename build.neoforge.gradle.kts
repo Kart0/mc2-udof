@@ -14,6 +14,14 @@ stonecutter {
 		replace("cam.getLeftVector()", "cam.leftVector()")
 		replace("cam.getUpVector()", "cam.upVector()")
 	}
+	replacements.string(current.parsed >= "26.1.2") {
+		replace("GuiGraphics;", "GuiGraphicsExtractor;")
+		replace("GuiGraphics g", "GuiGraphicsExtractor g")
+		replace("public void render(", "public void extractRenderState(")
+		replace("super.render(", "super.extractRenderState(")
+		replace("public void renderBackground(", "public void extractBackground(")
+		replace("g.drawString(", "g.text(")
+	}
 }
 
 platform {
