@@ -59,6 +59,7 @@ public class DofShaderManager {
     private static final float SPEED_SOLID_MIN  = 0.0035f;
     private static final float SPEED_SOLID_MAX  = 0.0075f;
     private static final float SPEED_FAR_TARGET = 0.009f; // tercera persona, con la cámara lejos
+    private static final float SPEED_INFINITE   = 0.0024f; // distancia infinita, en el límite del mundo cargado
     private static final float SPEED_FADEOUT    = 0.064f; // se va en unos 0.3 s
 
     // Cambio de foco: la distancia enfocada viaja de un punto a otro, como en una lente
@@ -113,6 +114,8 @@ public class DofShaderManager {
     // miramos; con ella el desenfoque aparecería y desaparecería de golpe
     private static float   focusDistance = 999.0f;
     private static boolean hasTarget     = false;
+    private static float   targetDistance = 999.0f; // lo mismo que hitDistance, pero desde los ojos
+    private static float   focusRange    = DOF_TRIGGER_DISTANCE;
     private static CameraType lastCameraType = null;
     private static float smoothedTargetBlur = 0.0f;
     private static float smoothedEffectiveTrigger = DOF_TRIGGER_DISTANCE;
@@ -177,7 +180,7 @@ public class DofShaderManager {
                 DOF_TRIGGER_DISTANCE / Math.max(zoomFactor, 0.1f);
 
         // Hasta dónde se puede enfocar: 5 bloques, o todo el mundo cargado
-        float focusRange = config.infiniteFocus
+        focusRange = config.infiniteFocus
                 ? Math.max(effectiveTrigger, client.options.getEffectiveRenderDistance() * 16.0f)
                 : effectiveTrigger;
 
@@ -192,6 +195,7 @@ public class DofShaderManager {
             float camToPlayer = (float) camera.position()
                     .distanceTo(client.player.getEyePosition());
             hitDistance = camToPlayer;
+            targetDistance = camToPlayer;
             // Con Cinematic Background el jugador no cuenta como algo enfocado:
             // en esta vista el fondo es siempre del cinematográfico
             hasTarget   = (config.infiniteFocus || camToPlayer <= smoothedEffectiveTrigger)
@@ -276,6 +280,7 @@ public class DofShaderManager {
         }
 
         hitDistance   = closestHit;
+        targetDistance = closestHit;
         hasTarget     = closestHitPos != null
                 && (config.infiniteFocus || closestHit <= smoothedEffectiveTrigger);
 
@@ -343,6 +348,8 @@ public class DofShaderManager {
                                             float speedMult,float effectiveTrigger) {
         if (!hasTarget)
             return SPEED_FADEOUT * speedMult;
+        if (DofConfigManager.getConfig().infiniteFocus && targetDistance > effectiveTrigger)
+            return infiniteSpeed(effectiveTrigger) * speedMult;
         if (hitDistance >= effectiveTrigger)
             return SPEED_FAR_TARGET * speedMult;
         if (isCutout)
@@ -352,6 +359,16 @@ public class DofShaderManager {
         return (SPEED_SOLID_MIN
                 + proximity * (SPEED_SOLID_MAX - SPEED_SOLID_MIN))
                 * speedMult;
+    }
+
+    // Más allá del alcance normal, cuanto más lejos está lo enfocado más tarda en
+    // aparecer el desenfoque: al pasear la vista por el paisaje casi no llega a verse.
+    // Empieza en la velocidad más lenta de cerca y crece por proporción
+    private static float infiniteSpeed(float effectiveTrigger) {
+        if (focusRange <= effectiveTrigger) return SPEED_SOLID_MIN;
+        float far = Math.min(1.0f, (float) (Math.log(targetDistance / effectiveTrigger)
+                / Math.log(focusRange / effectiveTrigger)));
+        return SPEED_SOLID_MIN + far * (SPEED_INFINITE - SPEED_SOLID_MIN);
     }
 
     // Con el desenfoque cercano activado, el fondo no baja del mínimo: si no,
