@@ -14,6 +14,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 /*import com.mojang.blaze3d.platform.InputConstants;
 *///?}
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 
 public class FocusCalibrationScreen extends Screen {
 
@@ -89,7 +90,7 @@ public class FocusCalibrationScreen extends Screen {
         return (v - 0.05f) / 0.95f * widthSliderLen();
     }
     private float handleToWidth(float px) {
-        return Math.clamp(px / widthSliderLen() * 0.95f + 0.05f, 0.05f, 1.0f);
+        return Mth.clamp(px / widthSliderLen() * 0.95f + 0.05f, 0.05f, 1.0f);
     }
 
     // ── Slider ALTO ───────────────────────────────────────────────────────
@@ -102,7 +103,7 @@ public class FocusCalibrationScreen extends Screen {
         return (v - 0.05f) / 0.95f * heightSliderLen();
     }
     private float handleToHeight(float px) {
-        return Math.clamp(px / heightSliderLen() * 0.95f + 0.05f, 0.05f, 1.0f);
+        return Mth.clamp(px / heightSliderLen() * 0.95f + 0.05f, 0.05f, 1.0f);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────
@@ -121,11 +122,13 @@ public class FocusCalibrationScreen extends Screen {
 
     // ── Render ─────────────────────────────────────────────────────────────
 
+    //? >=1.20.2 {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX,
                                  int mouseY, float partialTick) {
-        // Sin fondo — mundo visible
+        // Sin fondo — mundo visible. Antes de 1.20.2 solo hay fondo si la pantalla lo pide
     }
+    //?}
 
     @Override
     public void render(GuiGraphics graphics, int mouseX,

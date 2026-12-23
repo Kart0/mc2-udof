@@ -3,6 +3,9 @@ package net.karto.mc2.dof.screen;
 import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 import net.karto.mc2.dof.shader.DofShaderManager;
+//? <1.20.2 {
+/*import net.minecraft.client.gui.GuiGraphics;
+*///?}
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -15,6 +18,7 @@ import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
+import net.minecraft.util.Mth;
 
 public class DofConfigScreen extends Screen {
 
@@ -308,7 +312,7 @@ public class DofConfigScreen extends Screen {
         int fixed     = ROW_HEIGHT + SAVE_GAP;
         int available = this.height - 2 * MARGIN;
 
-        rowStep = Math.clamp((available - fixed) / steps, ROW_HEIGHT, MAX_ROW_STEP);
+        rowStep = Mth.clamp((available - fixed) / steps, ROW_HEIGHT, MAX_ROW_STEP);
 
         int menuHeight = steps * rowStep + fixed;
         topY = Math.max(0, (this.height - menuHeight) / 2);
@@ -385,6 +389,15 @@ public class DofConfigScreen extends Screen {
                 config.quality == DofConfig.DofQuality.BALANCED;
         bokehSlider.visible    = bokeh;
     }
+
+    //? <1.20.2 {
+    /*// Aquí el juego todavía no dibuja el fondo por su cuenta
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+    *///?}
 
     @Override
     public void onClose() {

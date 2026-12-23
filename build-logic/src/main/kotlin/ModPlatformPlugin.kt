@@ -10,6 +10,8 @@ import org.gradle.api.tasks.Copy
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.javadoc.Javadoc
 import org.gradle.jvm.tasks.Jar
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.assign
@@ -115,6 +117,9 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 				languageVersion.set(JavaLanguageVersion.of(ctx.javaVersion.majorVersion))
 			}
 		}
+		// Java 17 would read the sources in the system's encoding.
+		tasks.withType<JavaCompile>().configureEach { options.encoding = "UTF-8" }
+		tasks.withType<Javadoc>().configureEach { options.encoding = "UTF-8" }
 	}
 
 	private fun Project.registerGenerateManifestTask(ctx: Context) {

@@ -19,6 +19,17 @@ stonecutter {
 	}
 }
 
+// Minecraft before 1.20.5 ships LWJGL 3.3.1, which cannot run on Java 19 or later. Loom sees Gradle's newer Java
+// and swaps in LWJGL 3.3.2, which Sodium 0.5 refuses to start with. So those versions run on the Java they were
+// made for, and Loom is told so, which leaves their own LWJGL in place.
+if (sc.current.parsed < "1.20.5") {
+	val runtimeJava = 17
+	extra["fabric.loom.runtimeJavaCompatibilityVersion"] = runtimeJava.toString()
+	tasks.withType<JavaExec>().configureEach {
+		javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(runtimeJava) }
+	}
+}
+
 platform {
 	loader = "fabric"
 	dependencies {

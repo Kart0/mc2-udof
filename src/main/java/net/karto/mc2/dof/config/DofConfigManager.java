@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.function.Consumer;
+import net.minecraft.util.Mth;
 
 public class DofConfigManager {
 
@@ -63,9 +64,9 @@ public class DofConfigManager {
 		read(json, "focusSpeedMultiplier", v -> config.focusSpeedMultiplier = inRange(v, 0.1f, 4.0f));
 		read(json, "blurIntensity", v -> config.blurIntensity = inRange(v, 0.5f, 1.5f));
 		read(json, "gaussianSamples", v -> config.gaussianSamples =
-				Math.clamp(v.getAsInt(), DofConfig.GAUSSIAN_MIN, DofConfig.GAUSSIAN_MAX));
+				Mth.clamp(v.getAsInt(), DofConfig.GAUSSIAN_MIN, DofConfig.GAUSSIAN_MAX));
 		read(json, "bokehSamples", v -> config.bokehSamples =
-				Math.clamp(v.getAsInt(), DofConfig.BOKEH_MIN, DofConfig.BOKEH_MAX));
+				Mth.clamp(v.getAsInt(), DofConfig.BOKEH_MIN, DofConfig.BOKEH_MAX));
 	}
 
 	/** Reads one setting. A bad value only costs that setting, which keeps its default. */

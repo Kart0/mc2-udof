@@ -44,6 +44,14 @@ public class DepthOfFieldMod {
 	}
 
 	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+		return id(MOD_ID, path);
+	}
+
+	public static Identifier id(String namespace, String path) {
+		//? >=1.21 {
+		return Identifier.fromNamespaceAndPath(namespace, path);
+		//?} else {
+		/*return new Identifier(namespace, path);
+		*///?}
 	}
 }

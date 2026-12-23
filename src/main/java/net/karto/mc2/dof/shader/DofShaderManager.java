@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -76,10 +77,14 @@ public class DofShaderManager {
     private static final float HAND_SHARP    = 20.0f; // en su profundidad solo existe ella: todo lo que haya es cercano
 
     private static final Set<Identifier> EXCLUDED_BLOCKS = Set.of(
-            Identifier.fromNamespaceAndPath("minecraft", "tall_grass"),
-            Identifier.fromNamespaceAndPath("minecraft", "short_grass"),
-            Identifier.fromNamespaceAndPath("minecraft", "large_fern"),
-            Identifier.fromNamespaceAndPath("minecraft", "fern")
+            DepthOfFieldMod.id("minecraft", "tall_grass"),
+            //? >=1.20.3 {
+            DepthOfFieldMod.id("minecraft", "short_grass"),
+            //?} else {
+            /*DepthOfFieldMod.id("minecraft", "grass"),
+            *///?}
+            DepthOfFieldMod.id("minecraft", "large_fern"),
+            DepthOfFieldMod.id("minecraft", "fern")
     );
 
     public static float RECT_HALF_W = 0.4f;
@@ -287,7 +292,7 @@ public class DofShaderManager {
         BlockPos pos = client.gameRenderer.getMainCamera().blockPosition();
         int daylight = client.level.getBrightness(LightLayer.SKY, pos)
                 - client.level.getSkyDarken();
-        return 1.0f - Math.clamp((daylight - 5) / 6.0f, 0.0f, 1.0f);
+        return 1.0f - Mth.clamp((daylight - 5) / 6.0f, 0.0f, 1.0f);
     }
 
     // ── Velocidad de transición + ejecución del shader ────────────────────
@@ -385,7 +390,7 @@ public class DofShaderManager {
     // La misma regla que nearAt() en dof_mask.glsl: enfocando muy cerca, la mano queda nítida
     private static float handShare() {
         float start = nearSharpDistance * 0.4f;
-        float t = Math.clamp((HAND_DISTANCE - start) / (nearSharpDistance - start), 0.0f, 1.0f);
+        float t = Mth.clamp((HAND_DISTANCE - start) / (nearSharpDistance - start), 0.0f, 1.0f);
         return smoothedHandShare * (1.0f - t * t * (3.0f - 2.0f * t));
     }
 
@@ -538,7 +543,7 @@ public class DofShaderManager {
         List<Entity> entities = entitiesInArea(client, halfW, halfH, range, fromCamera);
 
         // A 120 FPS toca un turno por frame; con menos FPS, más, para no tardar en reaccionar
-        int turns = Math.clamp(Math.round(frameSeconds * REFERENCE_FPS), 1, FocusGrid.PARTS);
+        int turns = Mth.clamp(Math.round(frameSeconds * REFERENCE_FPS), 1, FocusGrid.PARTS);
         for (int i = 0; i < turns; i++) {
             Hit[] nearest = {null};
             grid.forEachPoint(nextAreaPart, (x, y) -> nearest[0] = Hit.closest(nearest[0],

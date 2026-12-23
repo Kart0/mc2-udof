@@ -193,7 +193,7 @@ final class LegacyEffect implements AutoCloseable {
     // ── Shaders ───────────────────────────────────────────────────────────
 
     private static int createProgram(String shader, List<String> samplers, Files files) throws IOException {
-        ResourceLocation id = ResourceLocation.parse(shader);
+        ResourceLocation id = ResourceLocation.tryParse(shader);
         String source = files.read(id.withPath("shaders/" + id.getPath() + ".fsh"));
         int vertex = compile(GL20.GL_VERTEX_SHADER, VERTEX_SHADER, "the vertex shader");
         int fragment = 0;
@@ -230,7 +230,7 @@ final class LegacyEffect implements AutoCloseable {
         Matcher imports = IMPORT.matcher(source.replace("#version 330", "#version 150"));
         StringBuilder result = new StringBuilder();
         while (imports.find()) {
-            ResourceLocation id = ResourceLocation.parse(imports.group(1));
+            ResourceLocation id = ResourceLocation.tryParse(imports.group(1));
             imports.appendReplacement(result, Matcher.quoteReplacement(
                     files.read(id.withPath("shaders/include/" + id.getPath()))));
         }

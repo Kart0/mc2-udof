@@ -1,5 +1,7 @@
 package net.karto.mc2.dof.shader;
 
+import net.minecraft.util.Mth;
+
 /**
  * The points that fill the focus area, from edge to edge. They are looked at in {@link #PARTS} turns,
  * each one spread over the whole area, because checking every point in every frame would be waste.
@@ -31,7 +33,7 @@ record FocusGrid(int columns, int rows, float halfWidth, float halfHeight) {
     }
 
     private static int points(float blocks) {
-        return Math.clamp((int) Math.ceil(blocks / SPACING) + 1, 2, MAX_POINTS);
+        return Mth.clamp((int) Math.ceil(blocks / SPACING) + 1, 2, MAX_POINTS);
     }
 
     void forEachPoint(int part, PointConsumer consumer) {
