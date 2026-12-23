@@ -36,9 +36,10 @@ in  vec2 texCoord;
 out vec4 fragColor;
 
 
-const float MAX_RADIUS   = 21.0; // pixels on a 1080p screen, at full blur
-const float LIGHT_BOOST  = 16.0; // extra weight of a light over a normal pixel
-const int   FILL_RINGS   = 2;
+const float MAX_RADIUS    = 21.0; // pixels on a 1080p screen, at full blur
+const float LIGHT_BOOST   = 16.0; // extra weight of a light over a normal pixel
+const float SCENE_FALLOFF = 3.5; // the scene fades towards the edge of the shape: as blurred as Gaussian
+const int   FILL_RINGS    = 2;
 
 #moj_import <dof:dof_shape.glsl>
 
@@ -89,29 +90,37 @@ float guessedLight(vec3 color, float rawDepth) {
     return max(colored, white) * lightStrength;
 }
 
+// The lights fill the whole shape evenly, but the scene counts less the farther it is from the center.
+// It averages 1 over the shape, so the lights stand out the same with any falloff.
+float sceneWeight(float fromCenter) {
+    return exp(-SCENE_FALLOFF * fromCenter * fromCenter) * SCENE_FALLOFF / (1.0 - exp(-SCENE_FALLOFF));
+}
+
 vec4 gather(vec4 center, float blur) {
     vec2  texelSize = 1.0 / vec2(viewWidth, viewHeight);
     float radius    = radiusOf(blur);
-    float weight    = 1.0 + LIGHT_BOOST * center.a;
+    float weight    = sceneWeight(0.0) + LIGHT_BOOST * center.a;
     vec3  color     = center.rgb * weight;
     float total     = weight;
 
     for (int side = 0; side < 6; side++) {
         vec2 from = corner(side);
         vec2 to   = corner(side + 1);
-        for (int ring = 1; ring <= bokehRings; ring++)
-        for (int i = 0; i < ring; i++) {
-            float dist  = radius * float(ring) / float(bokehRings);
-            vec2  uv    = texCoord + outline(from, to, float(i) / float(ring), bokehShape == 1) * dist * texelSize;
-            float depth = texture(MainDepthSampler, uv).r;
-            // Only what is blurred enough to reach this pixel: the focused subject leaves no halo
-            float reach = clamp(radiusOf(blurAt(depth)) - dist + 1.0, 0.0, 1.0);
-            if (reach <= 0.0) continue;
+        for (int ring = 1; ring <= bokehRings; ring++) {
+            float scene = sceneWeight(float(ring) / float(bokehRings));
+            for (int i = 0; i < ring; i++) {
+                float dist  = radius * float(ring) / float(bokehRings);
+                vec2  uv    = texCoord + outline(from, to, float(i) / float(ring), bokehShape == 1) * dist * texelSize;
+                float depth = texture(MainDepthSampler, uv).r;
+                // Only what is blurred enough to reach this pixel: the focused subject leaves no halo
+                float reach = clamp(radiusOf(blurAt(depth)) - dist + 1.0, 0.0, 1.0);
+                if (reach <= 0.0) continue;
 
-            vec4 tap = texture(DiffuseSampler, uv);
-            weight = reach * (1.0 + LIGHT_BOOST * tap.a);
-            color += tap.rgb * weight;
-            total += weight;
+                vec4 tap = texture(DiffuseSampler, uv);
+                weight = reach * (scene + LIGHT_BOOST * tap.a);
+                color += tap.rgb * weight;
+                total += weight;
+            }
         }
     }
 
