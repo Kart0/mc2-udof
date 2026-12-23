@@ -28,13 +28,14 @@ import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 import net.karto.mc2.dof.mixin.GameRendererAccessor;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 
 public class DofShaderManager {
 
     private static final float  DOF_TRIGGER_DISTANCE = 5.0f;
     private static final float  FULL_MARGIN_DISTANCE = 8.0f; // desde aquí la zona nítida crece con la distancia
-    private static final float  ANGLE_SCALE          = 0.5f;
 
     // Las velocidades de transición son el avance por frame a 120 FPS;
     // smoothing() las convierte según el tiempo real transcurrido
@@ -85,6 +86,9 @@ public class DofShaderManager {
     public static final float RECT_DISPLAY_W = 0.3f;
     public static final float RECT_DISPLAY_H = 0.54375f;
 
+    private static float rayScaleX = 1.0f;
+    private static float rayScaleY = 1.0f;
+
     private static final Identifier DOF_GAUSSIAN_ID =
             DepthOfFieldMod.id("dof_gaussian");
     private static final Identifier DOF_KAWASE_ID =
@@ -108,6 +112,18 @@ public class DofShaderManager {
     private static float   focusRange    = DOF_TRIGGER_DISTANCE;
     private static CameraType lastCameraType = null;
     private static float smoothedTargetBlur = 0.0f;
+
+    /** Algo que se puede enfocar, con su distancia a los ojos del jugador. */
+    private record Hit(float distance, Vec3 position, boolean cutout) {
+        static Hit closest(Hit a, Hit b) {
+            if (a == null || b == null) return a == null ? b : a;
+            return b.distance < a.distance ? b : a;
+        }
+    }
+
+    // Lo más cercano que vio cada turno de puntos del área focal, hasta que le vuelva a tocar
+    private static final Hit[] areaHits = new Hit[FocusGrid.PARTS];
+    private static int nextAreaPart = 0;
     private static float smoothedEffectiveTrigger = DOF_TRIGGER_DISTANCE;
 
     // Cinematic Background — estado
@@ -147,6 +163,12 @@ public class DofShaderManager {
 
         float realFov = (float) ((GameRendererAccessor) client.gameRenderer)
                 .invokeFov(camera, 1.0f, true);
+
+        // De la mitad de la pantalla a dirección del rayo: así los rayos salen por donde se
+        // ve el recuadro, con cualquier FOV, zoom y forma de ventana
+        rayScaleY = (float) Math.tan(Math.toRadians(realFov) / 2.0);
+        rayScaleX = rayScaleY * client.getMainRenderTarget().width
+                / client.getMainRenderTarget().height;
 
         float baseFov = client.options.fov().get();
 
@@ -193,67 +215,14 @@ public class DofShaderManager {
         }
 
 // ── Casos 1 y 2: raycast desde los ojos ──────────────────────────
-        float[][] offsets = config.cursorFocus
-                ? new float[][]{{ 0.0f, 0.0f }}  // solo cursor central
-                : new float[][]{                   // rectángulo completo
-                { 0.0f,         0.0f        },
-                { RECT_HALF_W,  RECT_HALF_H },
-                {-RECT_HALF_W,  RECT_HALF_H },
-                { RECT_HALF_W, -RECT_HALF_H },
-                {-RECT_HALF_W, -RECT_HALF_H }
-        };
-
-        float closestHit    = 999.0f;
-        Vec3  closestHitPos = null;
         boolean useCameraRay = cameraType == CameraType.THIRD_PERSON_BACK;
-        float rayRange = focusRange;
-        for (float[] offset : offsets) {
-            // Un bloque descartado no corta el rayo: detrás puede haber una entidad
-            HitResult blockHit = raycastFromCenter(client, offset[0], offset[1], rayRange, useCameraRay);
-            if (blockHit instanceof BlockHitResult bhr
-                    && bhr.getType() != HitResult.Type.MISS
-                    && canFocusBlock(client, camera, bhr, useCameraRay)) {
-                float dist = (float) bhr.getLocation()
-                        .distanceTo(client.player.getEyePosition());
-                if (dist < closestHit) {
-                    closestHit    = dist;
-                    closestHitPos = bhr.getLocation();
-                    isCutout = isBlockCutout(client, bhr);
-                }
-            }
+        Hit closest = config.cursorFocus
+                ? castRay(client, camera, 0.0f, 0.0f, focusRange, useCameraRay, null)
+                : lookAtArea(client, camera, config, effectiveTrigger, useCameraRay);
 
-            // A lo lejos, buscar entidades más allá del bloque enfocado sería trabajo perdido
-            float entityRange = config.infiniteFocus
-                    ? Math.min(rayRange, closestHit) : rayRange;
-            EntityHitResult entityHit = raycastEntity(client, offset[0], offset[1], entityRange, useCameraRay);
-            if (entityHit != null) {
-
-                float dist = (float) entityHit.getLocation()
-                        .distanceTo(client.player.getEyePosition());
-
-                if (useCameraRay) {
-                    float distHitFromCam = (float) entityHit.getLocation()
-                            .distanceTo(camera.position());
-
-                    float playerFromCam = (float) client.player.getEyePosition()
-                            .distanceTo(camera.position());
-
-                    if (distHitFromCam < playerFromCam * 0.9f)
-                        continue;
-                }
-
-                if (dist < closestHit) {
-                    closestHit    = dist;
-                    closestHitPos = entityHit.getLocation();
-                    isCutout = false;
-                }
-            }
-
-            // El primer rayo es el del centro. Si dio en algo, las esquinas solo buscan
-            // de cerca: a lo lejos darían en el suelo antes que en lo que se mira
-            if (offset == offsets[0] && closestHitPos != null)
-                rayRange = effectiveTrigger;
-        }
+        float closestHit    = closest == null ? 999.0f : closest.distance();
+        Vec3  closestHitPos = closest == null ? null : closest.position();
+        isCutout = closest != null && closest.cutout();
 
         hitDistance   = closestHit;
         targetDistance = closestHit;
@@ -357,6 +326,7 @@ public class DofShaderManager {
 
     private static void updateFocusDistance(DofConfig config, CameraType cameraType) {
         boolean cameraChanged = cameraType != lastCameraType;
+        if (cameraChanged || config.cursorFocus) Arrays.fill(areaHits, null);
         lastCameraType = cameraType;
 
         // Sin nada que enfocar, el foco se queda donde estaba y el
@@ -523,60 +493,116 @@ public class DofShaderManager {
                                    float maxDistance,
                                    boolean fromCamera) {
 
-        var player = client.player;
-        if (player == null) return null;
+        if (client.player == null) return null;
 
-        Vec3 from;
-        Vec3 dir;
+        Camera cam = client.gameRenderer.getMainCamera();
+        Vec3 from = cam.position();
 
-        if (fromCamera) {
-            Camera cam = client.gameRenderer.getMainCamera();
-            from = cam.position();
+        // En tercera persona el rayo sale de más atrás
+        if (fromCamera)
+            maxDistance += (float) from.distanceTo(client.player.getEyePosition());
 
-            float camToPlayer = (float) cam.position()
-                    .distanceTo(client.player.getEyePosition());
-            maxDistance += camToPlayer;
+        var fwd  = cam.forwardVector();
+        var left = cam.leftVector();
+        var up   = cam.upVector();
 
-            var fwd = cam.forwardVector();
-            dir = new Vec3(fwd.x(), fwd.y(), fwd.z()).normalize();
-
-            if (offsetX != 0.0f || offsetY != 0.0f) {
-                var left = cam.leftVector();
-                var up   = cam.upVector();
-
-                float angleCompensation = ANGLE_SCALE
-                        / Math.max(1.0f + camToPlayer / DOF_TRIGGER_DISTANCE, 1.0f);
-
-                dir = dir
-                        .add(new Vec3(left.x(), left.y(), left.z())
-                                .scale(-offsetX * angleCompensation))
-                        .add(new Vec3(up.x(), up.y(), up.z())
-                                .scale(-offsetY * angleCompensation))
-                        .normalize();
-            }
-
-        } else {
-
-            double yaw =
-                    Math.toRadians(player.getYRot())
-                            + offsetX * ANGLE_SCALE;
-
-            double pitch =
-                    Math.toRadians(player.getXRot())
-                            + offsetY * ANGLE_SCALE;
-
-            dir = new Vec3(
-                    -Math.sin(yaw) * Math.cos(pitch),
-                    -Math.sin(pitch),
-                    Math.cos(yaw) * Math.cos(pitch)
-            ).normalize();
-
-            from = player.getEyePosition();
-        }
+        Vec3 dir = new Vec3(fwd.x(), fwd.y(), fwd.z())
+                .add(new Vec3(left.x(), left.y(), left.z())
+                        .scale(-offsetX * rayScaleX))
+                .add(new Vec3(up.x(), up.y(), up.z())
+                        .scale(-offsetY * rayScaleY))
+                .normalize();
 
         Vec3 to = from.add(dir.scale(maxDistance + 1.0));
 
         return new Vec3[]{from, to};
+    }
+
+    /** Lo más cercano dentro del recuadro que se dibuja. */
+    private static Hit lookAtArea(Minecraft client, Camera camera, DofConfig config,
+                                  float range, boolean fromCamera) {
+        // En mitades de pantalla
+        float halfW = RECT_HALF_W * RECT_DISPLAY_W;
+        float halfH = RECT_HALF_H * RECT_DISPLAY_H;
+
+        float reach = range + (fromCamera ? (float) camera.position()
+                .distanceTo(client.player.getEyePosition()) : 0.0f);
+        FocusGrid grid = FocusGrid.covering(halfW, halfH,
+                2.0f * halfW * rayScaleX * reach, 2.0f * halfH * rayScaleY * reach);
+
+        List<Entity> entities = entitiesInArea(client, halfW, halfH, range, fromCamera);
+
+        // A 120 FPS toca un turno por frame; con menos FPS, más, para no tardar en reaccionar
+        int turns = Math.clamp(Math.round(frameSeconds * REFERENCE_FPS), 1, FocusGrid.PARTS);
+        for (int i = 0; i < turns; i++) {
+            Hit[] nearest = {null};
+            grid.forEachPoint(nextAreaPart, (x, y) -> nearest[0] = Hit.closest(nearest[0],
+                    castRay(client, camera, x, y, range, fromCamera, entities)));
+            areaHits[nextAreaPart] = nearest[0];
+            nextAreaPart = (nextAreaPart + 1) % FocusGrid.PARTS;
+        }
+
+        Hit closest = null;
+        for (Hit hit : areaHits) closest = Hit.closest(closest, hit);
+        return config.infiniteFocus
+                ? Hit.closest(closest, lookFar(client, camera, halfW, halfH, fromCamera)) : closest;
+    }
+
+    // Distancia infinita: lo lejano lo decide el centro, porque en el resto del recuadro casi
+    // siempre hay suelo más cerca que lo que se mira. Si el centro da al cielo, las esquinas
+    private static Hit lookFar(Minecraft client, Camera camera, float halfW, float halfH,
+                               boolean fromCamera) {
+        Hit hit = castRay(client, camera, 0.0f, 0.0f, focusRange, fromCamera, null);
+        if (hit != null) return hit;
+        for (int corner = 0; corner < 4; corner++)
+            hit = Hit.closest(hit, castRay(client, camera,
+                    corner % 2 == 0 ? halfW : -halfW, corner < 2 ? halfH : -halfH,
+                    focusRange, fromCamera, null));
+        return hit;
+    }
+
+    /** @param entities entre cuáles buscar; con null se buscan a lo largo del rayo */
+    private static Hit castRay(Minecraft client, Camera camera, float offsetX, float offsetY,
+                               float range, boolean fromCamera, List<Entity> entities) {
+        Vec3 eyes = client.player.getEyePosition();
+        Hit closest = null;
+
+        // Un bloque descartado no corta el rayo: detrás puede haber una entidad
+        HitResult blockHit = raycastFromCenter(client, offsetX, offsetY, range, fromCamera);
+        if (blockHit instanceof BlockHitResult bhr
+                && bhr.getType() != HitResult.Type.MISS
+                && canFocusBlock(client, camera, bhr, fromCamera)) {
+            closest = new Hit((float) bhr.getLocation().distanceTo(eyes),
+                    bhr.getLocation(), isBlockCutout(client, bhr));
+        }
+
+        // Buscar entidades más allá del bloque enfocado sería trabajo perdido
+        EntityHitResult entityHit = raycastEntity(client, offsetX, offsetY,
+                closest == null ? range : Math.min(range, closest.distance()), fromCamera, entities);
+        if (entityHit == null) return closest;
+
+        Vec3 position = entityHit.getLocation();
+        if (fromCamera && position.distanceTo(camera.position())
+                < eyes.distanceTo(camera.position()) * 0.9f) return closest;
+        return Hit.closest(closest, new Hit((float) position.distanceTo(eyes), position, false));
+    }
+
+    private static List<Entity> entitiesInArea(Minecraft client, float halfW, float halfH,
+                                               float range, boolean fromCamera) {
+        AABB box = null;
+        for (int corner = 0; corner < 4; corner++) {
+            Vec3[] ray = buildRay(client, corner % 2 == 0 ? halfW : -halfW,
+                    corner < 2 ? halfH : -halfH, range, fromCamera);
+            if (ray == null) return List.of();
+            AABB alongRay = new AABB(ray[0], ray[1]);
+            box = box == null ? alongRay : box.minmax(alongRay);
+        }
+        return focusableEntities(client, box.inflate(1.0)); // el centro llega un poco más lejos
+    }
+
+    private static List<Entity> focusableEntities(Minecraft client, AABB box) {
+        return client.level.getEntities(client.player, box,
+                e -> e != client.player && e.isPickable());
     }
 
     private static HitResult raycastFromCenter(Minecraft client,
@@ -621,24 +647,22 @@ public class DofShaderManager {
 
     private static EntityHitResult raycastEntity(Minecraft client,
                                                  float offsetX, float offsetY,
-                                                 float maxDistance, boolean fromCamera) {
+                                                 float maxDistance, boolean fromCamera,
+                                                 List<Entity> candidates) {
         try {
             if (client.level == null || client.player == null) return null;
             Vec3[] ray = buildRay(client, offsetX, offsetY, maxDistance, fromCamera);
             if (ray == null) return null;
             Vec3 from = ray[0], to = ray[1];
 
-            AABB searchBox = new AABB(
-                    Math.min(from.x, to.x), Math.min(from.y, to.y),
-                    Math.min(from.z, to.z), Math.max(from.x, to.x),
-                    Math.max(from.y, to.y), Math.max(from.z, to.z))
-                    .inflate(0.5);
+            if (candidates == null)
+                candidates = focusableEntities(client, new AABB(from, to).inflate(0.5));
+            if (candidates.isEmpty()) return null;
 
             Entity closest     = null;
             double closestDist = Double.MAX_VALUE;
 
-            for (Entity entity : client.level.getEntities(client.player, searchBox,
-                    e -> e != client.player && e.isPickable())) {
+            for (Entity entity : candidates) {
                 var result = entity.getBoundingBox().inflate(0.1).clip(from, to);
                 if (result.isPresent()) {
                     double dist = from.distanceTo(result.get());
@@ -720,5 +744,6 @@ public class DofShaderManager {
         focusDistance = 999.0f;
         hasTarget = false;
         lastCameraType = null;
+        Arrays.fill(areaHits, null);
     }
 }
