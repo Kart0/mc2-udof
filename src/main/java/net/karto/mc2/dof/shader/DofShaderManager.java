@@ -43,8 +43,9 @@ import java.util.Set;
 public class DofShaderManager {
 
     private static final String UBO_NAME             = "DofParamsUniforms";
-    private static final int    UBO_SIZE             = 64; // 16 valores de 4 bytes
+    private static final int    UBO_SIZE             = 80; // 17 valores de 4 bytes, en bloques de 16
     private static final float  DOF_TRIGGER_DISTANCE = 5.0f;
+    private static final float  FULL_MARGIN_DISTANCE = 8.0f; // desde aquí la zona nítida crece con la distancia
     private static final float  ANGLE_SCALE          = 0.5f;
     private static final float  NEAR_PLANE           = 0.05f; // el de GameRenderer.getProjectionMatrix
 
@@ -175,6 +176,11 @@ public class DofShaderManager {
         float effectiveTrigger =
                 DOF_TRIGGER_DISTANCE / Math.max(zoomFactor, 0.1f);
 
+        // Hasta dónde se puede enfocar: 5 bloques, o todo el mundo cargado
+        float focusRange = config.infiniteFocus
+                ? Math.max(effectiveTrigger, client.options.getEffectiveRenderDistance() * 16.0f)
+                : effectiveTrigger;
+
         float triggerLerpSpeed = 0.08f;
 
         smoothedEffectiveTrigger +=
@@ -188,7 +194,7 @@ public class DofShaderManager {
             hitDistance = camToPlayer;
             // Con Cinematic Background el jugador no cuenta como algo enfocado:
             // en esta vista el fondo es siempre del cinematográfico
-            hasTarget   = camToPlayer <= smoothedEffectiveTrigger
+            hasTarget   = (config.infiniteFocus || camToPlayer <= smoothedEffectiveTrigger)
                     && !config.cinematicBackground;
             cinematicRefDistance = camToPlayer;
 
@@ -220,9 +226,10 @@ public class DofShaderManager {
         float closestHit    = 999.0f;
         Vec3  closestHitPos = null;
         boolean useCameraRay = cameraType == CameraType.THIRD_PERSON_BACK;
+        float rayRange = focusRange;
         for (float[] offset : offsets) {
             // Un bloque descartado no corta el rayo: detrás puede haber una entidad
-            HitResult blockHit = raycastFromCenter(client, offset[0], offset[1], effectiveTrigger, useCameraRay);
+            HitResult blockHit = raycastFromCenter(client, offset[0], offset[1], rayRange, useCameraRay);
             if (blockHit instanceof BlockHitResult bhr
                     && bhr.getType() != HitResult.Type.MISS
                     && canFocusBlock(client, camera, bhr, useCameraRay)) {
@@ -235,7 +242,10 @@ public class DofShaderManager {
                 }
             }
 
-            EntityHitResult entityHit = raycastEntity(client, offset[0], offset[1], effectiveTrigger, useCameraRay);
+            // A lo lejos, buscar entidades más allá del bloque enfocado sería trabajo perdido
+            float entityRange = config.infiniteFocus
+                    ? Math.min(rayRange, closestHit) : rayRange;
+            EntityHitResult entityHit = raycastEntity(client, offset[0], offset[1], entityRange, useCameraRay);
             if (entityHit != null) {
 
                 float dist = (float) entityHit.getLocation()
@@ -258,10 +268,16 @@ public class DofShaderManager {
                     isCutout = false;
                 }
             }
+
+            // El primer rayo es el del centro. Si dio en algo, las esquinas solo buscan
+            // de cerca: a lo lejos darían en el suelo antes que en lo que se mira
+            if (offset == offsets[0] && closestHitPos != null)
+                rayRange = effectiveTrigger;
         }
 
         hitDistance   = closestHit;
-        hasTarget     = closestHit <= smoothedEffectiveTrigger;
+        hasTarget     = closestHitPos != null
+                && (config.infiniteFocus || closestHit <= smoothedEffectiveTrigger);
 
 // ── Caso 2: corrección dinámica para tercera persona "back" ───────
         if (cameraType == CameraType.THIRD_PERSON_BACK && closestHitPos != null) {
@@ -281,7 +297,7 @@ public class DofShaderManager {
         }
 
 // ── Caso 1: primera persona con zoom ──────────────────────────────
-        if (closestHit <= smoothedEffectiveTrigger)
+        if (hasTarget)
             targetBlur = withMinimum(config,
                     1.0f - (closestHit / smoothedEffectiveTrigger));
 
@@ -339,9 +355,10 @@ public class DofShaderManager {
     }
 
     // Con el desenfoque cercano activado, el fondo no baja del mínimo: si no,
-    // al enfocar lejos lo de adelante sale borroso y lo de atrás casi nítido
+    // al enfocar lejos lo de adelante sale borroso y lo de atrás casi nítido.
+    // Con la distancia infinita tampoco: a más de 5 bloques no quedaría nada
     private static float withMinimum(DofConfig config, float farBlur) {
-        return config.nearBlurMode != DofConfig.NearBlurMode.OFF
+        return config.infiniteFocus || config.nearBlurMode != DofConfig.NearBlurMode.OFF
                 ? Math.max(farBlur, MIN_FAR_BLUR) : farBlur;
     }
 
@@ -577,7 +594,9 @@ public class DofShaderManager {
             Vec3 from = ray[0];
             Vec3 to   = ray[1];
 
-            for (int attempt = 0; attempt < 5; attempt++) {
+            // Un campo de pasto puede tener una mata en cada bloque del camino
+            int attempts = Math.max(5, (int) maxDistance);
+            for (int attempt = 0; attempt < attempts; attempt++) {
                 HitResult result = client.level.clip(new ClipContext(
                         from, to,
                         ClipContext.Block.OUTLINE,
@@ -730,7 +749,15 @@ public class DofShaderManager {
             b.putInt(config.bokehShape.ordinal());
             b.putFloat(lightStrength);
             b.putInt(emissionMode);
+            b.putFloat(focusMargin(config));
         }
+    }
+
+    // Detrás de lo enfocado quedan nítidos 2 bloques. A lo lejos son más: un edificio
+    // a 50 bloques tiene que salir entero, no solo la fachada
+    private static float focusMargin(DofConfig config) {
+        return config.infiniteFocus
+                ? Math.max(1.0f, focusDistance / FULL_MARGIN_DISTANCE) : 1.0f;
     }
 
     // ── PostChain ─────────────────────────────────────────────────────────

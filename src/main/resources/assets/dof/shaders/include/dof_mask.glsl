@@ -15,6 +15,7 @@ layout(std140) uniform DofParamsUniforms {
     int   bokehShape;
     float lightStrength;
     int   emissionMode;
+    float focusMargin;
 };
 
 float linearDepth(float rawDepth) {
@@ -26,7 +27,7 @@ float linearDepth(float rawDepth) {
 float blurAt(float rawDepth) {
     float dist = linearDepth(rawDepth);
     float diff = dist - hitDistance;
-    float focus = smoothstep(2.0, 5.0, diff) * blurAmount;
+    float focus = smoothstep(2.0 * focusMargin, 5.0 * focusMargin, diff) * blurAmount;
     float cinematic = smoothstep(6.0, 9.5, dist - cinematicRefDist) * cinematicBlur;
     // The focus and the cinematic background take turns: one fades out while the other comes in
     return min(focus + cinematic, 1.0);

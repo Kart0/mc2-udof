@@ -17,6 +17,10 @@ layout(std140) uniform DofParamsUniforms {
     float blurIntensity;
     float nearBlur;
     float nearSharp;
+    int   bokehShape;
+    float lightStrength;
+    int   emissionMode;
+    float focusMargin; // 1 hasta 8 bloques; después crece con la distancia
 };
 
 in  vec2 texCoord;
@@ -55,8 +59,8 @@ void main() {
 
     float diff = pixelDist - hitDistance;
 
-    // Nítido hasta 2 bloques de lo enfocado, desenfoque completo desde 5
-    float blurMask = smoothstep(2.0, 5.0, diff);
+    // Nítido hasta 2 bloques de lo enfocado, desenfoque completo desde 5 (más, si está lejos)
+    float blurMask = smoothstep(2.0 * focusMargin, 5.0 * focusMargin, diff);
 
     float normalBlur = blurMask * blurAmount;
 

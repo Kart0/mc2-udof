@@ -6,6 +6,7 @@ public class DofConfig {
     public boolean showFocusRect    = false;
     public boolean cursorFocus = false; // false = rectángulo, true = cursor
     public boolean cinematicBackground = false;
+    public boolean infiniteFocus = false; // false = hasta 5 bloques
 
     public enum DofQuality { PERFORMANCE, BALANCED, QUALITY }
     public DofQuality quality = DofQuality.BALANCED;

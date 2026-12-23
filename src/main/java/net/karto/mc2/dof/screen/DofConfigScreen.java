@@ -29,10 +29,10 @@ public class DofConfigScreen extends Screen {
     private CycleButton<DofConfig.BokehShape> shapeButton;
     private Button speedResetBtn;
 
-    // El menú completo tiene 9 filas, centradas en vertical. La separación
+    // El menú completo tiene 10 filas, centradas en vertical. La separación
     // se reduce cuando la pantalla es baja, para que "Save & Close" nunca quede fuera
     // (Minecraft garantiza 240 px de alto salvo en ventanas diminutas).
-    private static final int ROW_COUNT     = 9;
+    private static final int ROW_COUNT     = 10;
     private static final int ROW_HEIGHT    = 20;
     private static final int MAX_ROW_STEP  = 28;
     private static final int SAVE_GAP      = 4;
@@ -69,6 +69,18 @@ public class DofConfigScreen extends Screen {
                             config.enabled = val;
                             if (!val) DofShaderManager.invalidate();
                         })
+        );
+        y += rowStep;
+
+        // ── Focus Distance ────────────────────────────────────────────────
+        this.addRenderableWidget(
+                CycleButton.booleanBuilder(
+                        Component.translatable("config.mc2_dof.focus_distance.infinite"),
+                        Component.translatable("config.mc2_dof.focus_distance.normal"),
+                        config.infiniteFocus
+                ).create(cx - 100, y, 200, 20,
+                        Component.translatable("config.mc2_dof.focus_distance"),
+                        (btn, val) -> config.infiniteFocus = val)
         );
         y += rowStep;
 

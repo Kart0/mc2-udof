@@ -54,6 +54,7 @@ public class DofConfigManager {
 		read(json, "showFocusRect", v -> config.showFocusRect = bool(v));
 		read(json, "cursorFocus", v -> config.cursorFocus = bool(v));
 		read(json, "cinematicBackground", v -> config.cinematicBackground = bool(v));
+		read(json, "infiniteFocus", v -> config.infiniteFocus = bool(v));
 		read(json, "quality", v -> config.quality = DofConfig.DofQuality.valueOf(v.getAsString()));
 		read(json, "bokehShape", v -> config.bokehShape = DofConfig.BokehShape.valueOf(v.getAsString()));
 		read(json, "nearBlurMode", v -> config.nearBlurMode = nearBlurMode(v.getAsString()));

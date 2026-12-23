@@ -28,6 +28,7 @@ layout(std140) uniform DofParamsUniforms {
     int   bokehShape;
     float lightStrength; // 1 in the dark, 0 in daylight
     int   emissionMode;  // 0 find lights by brightness, 1 use Emission, 2 and TerrainEmission
+    float focusMargin;   // 1 up to 8 blocks, then grows with the distance
 };
 
 in  vec2 texCoord;
@@ -50,7 +51,7 @@ float blurAt(float rawDepth) {
     float dist = linearDepth(rawDepth);
     float diff = dist - hitDistance;
 
-    float mask = smoothstep(2.0, 5.0, diff);
+    float mask = smoothstep(2.0 * focusMargin, 5.0 * focusMargin, diff);
 
     float cinematic = cinematicBlur * smoothstep(6.0, 9.5, dist - cinematicRefDist);
     // The focus and the cinematic background take turns: one fades out while the other comes in
