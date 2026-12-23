@@ -1,16 +1,9 @@
 package net.karto.mc2.dof.shader;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.LevelTargetBundle;
-import net.minecraft.client.renderer.PostChain;
-import net.minecraft.client.renderer.PostPass;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,24 +23,14 @@ import net.karto.mc2.dof.DepthOfFieldMod;
 import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 import net.karto.mc2.dof.mixin.GameRendererAccessor;
-import net.karto.mc2.dof.mixin.PostChainAccessor;
-import net.karto.mc2.dof.mixin.PostPassAccessor;
-import net.karto.mc2.dof.mixin.ShaderManagerAccessor;
-import net.karto.mc2.dof.util.ManagedUniformBuffer;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 public class DofShaderManager {
 
-    private static final String UBO_NAME             = "DofParamsUniforms";
-    private static final int    UBO_SIZE             = 80; // 17 valores de 4 bytes, en bloques de 16
     private static final float  DOF_TRIGGER_DISTANCE = 5.0f;
     private static final float  FULL_MARGIN_DISTANCE = 8.0f; // desde aquí la zona nítida crece con la distancia
     private static final float  ANGLE_SCALE          = 0.5f;
-    private static final float  NEAR_PLANE           = 0.05f; // el de GameRenderer.getProjectionMatrix
 
     // Las velocidades de transición son el avance por frame a 120 FPS;
     // smoothing() las convierte según el tiempo real transcurrido
@@ -135,20 +118,6 @@ public class DofShaderManager {
     // Bokeh — cuánto resaltan las luces: 1 a oscuras, 0 a pleno sol
     private static float lightStrength = 0.0f;
     private static final float LIGHT_STRENGTH_SPEED = 0.03f;
-
-    // El Dual Kawase es el que más pasos usa: bajar, subir, juntar
-    // y los cuatro del desenfoque cercano
-    private static final ManagedUniformBuffer[] passUBOs = createUBOs(10);
-    private static final ManagedUniformBuffer[] handUBOs = createUBOs(4);
-
-    private static ManagedUniformBuffer[] createUBOs(int count) {
-        ManagedUniformBuffer[] ubos = new ManagedUniformBuffer[count];
-        for (int i = 0; i < count; i++)
-            ubos[i] = new ManagedUniformBuffer(UBO_NAME, UBO_SIZE);
-        return ubos;
-    }
-
-    private static final Set<Identifier> loadErrorLogged = new HashSet<>();
 
     // ── Main entry point ───────────────────────────────────────────────────
 
@@ -490,12 +459,9 @@ public class DofShaderManager {
         if (currentBlur < BLUR_INVISIBLE && smoothedCinematicBlur < BLUR_INVISIBLE
                 && smoothedNearBlur < BLUR_INVISIBLE) return;
 
-        float viewW = client.getMainRenderTarget().width;
-        float viewH = client.getMainRenderTarget().height;
-
-        GraphicsResourceAllocator allocator =
-                ((GameRendererAccessor) client.gameRenderer).getResourcePool();
-        applyBlur(client, viewW, viewH, allocator);
+        // Solo el Bokeh usa las luces
+        EffectRunner.run(currentEffect(), effectValues(config),
+                config.quality == DofConfig.DofQuality.QUALITY);
     }
 
     // ── Detección cutout / excluidos ──────────────────────────────────────
@@ -688,18 +654,7 @@ public class DofShaderManager {
 
     public static boolean isActive()    { return currentBlur > 0.05f; }
 
-    // ── Blur ──────────────────────────────────────────────────────────
-
-    private static void applyBlur(Minecraft client, float viewW, float viewH,
-                                  GraphicsResourceAllocator allocator) {
-        // Solo el Bokeh usa las luces
-        int emissionMode = DofConfigManager.getConfig().quality == DofConfig.DofQuality.QUALITY
-                ? SharedEmission.update(client.getMainRenderTarget())
-                : SharedEmission.NONE;
-
-        runEffect(client, currentEffect(), passUBOs, viewW, viewH,
-                smoothedNearBlur, nearSharpDistance, emissionMode, allocator);
-    }
+    // ── La mano ───────────────────────────────────────────────────────────
 
     /** Se llama justo después de dibujar la mano, que ya no recibe el efecto del mundo. */
     public static void applyHandBlur() {
@@ -712,67 +667,19 @@ public class DofShaderManager {
 
         Identifier effect = config.quality == DofConfig.DofQuality.QUALITY
                 ? DOF_HAND_BOKEH_ID : DOF_HAND_ID;
-        runEffect(client, effect, handUBOs, client.getMainRenderTarget().width,
-                client.getMainRenderTarget().height, blur, HAND_SHARP, SharedEmission.NO_LIGHTS,
-                ((GameRendererAccessor) client.gameRenderer).getResourcePool());
+        EffectRunner.run(effect, effectValues(config).withNear(blur, HAND_SHARP), false);
     }
 
-    private static void runEffect(Minecraft client, Identifier effect, ManagedUniformBuffer[] ubos,
-                                  float viewW, float viewH, float nearBlur, float nearSharp,
-                                  int emissionMode, GraphicsResourceAllocator allocator) {
-        PostChain chain = loadChain(client, effect);
-        if (chain == null) return;
+    // ── Valores para los shaders ──────────────────────────────────────────
 
-        SmallTargets.fit(chain, client.getMainRenderTarget().width,
-                client.getMainRenderTarget().height);
-
-        List<PostPass> passes = ((PostChainAccessor) chain).getPasses();
-        for (int i = 0; i < passes.size() && i < ubos.length; i++) {
-            Map<String, GpuBuffer> uniforms =
-                    ((PostPassAccessor) passes.get(i)).getCustomUniforms();
-            if (!uniforms.containsKey(UBO_NAME)) continue; // la copia final a la pantalla
-            SharedEmission.attach(((PostPassAccessor) passes.get(i)).getInputs());
-            GpuBuffer ubo = ubos[i].get(chain, uniforms);
-            try {
-                writeUBO(client, ubo, viewW, viewH, i, nearBlur, nearSharp, emissionMode);
-            } catch (RuntimeException e) {
-                if (ubos[i].resetIfClosed(e)) return;
-                throw e;
-            }
-        }
-        chain.process(client.getMainRenderTarget(), allocator);
-    }
-
-    // ── UBO ───────────────────────────────────────────────────────────────
-
-    private static void writeUBO(Minecraft client, GpuBuffer ubo, float viewW, float viewH,
-                                 int passIndex, float nearBlur, float nearSharp,
-                                 int emissionMode) {
-        DofConfig config = DofConfigManager.getConfig();
-        try (GpuBuffer.MappedView view = RenderSystem.getDevice()
-                .createCommandEncoder().mapBuffer(ubo, false, true)) {
-            Std140Builder b = Std140Builder.intoBuffer(view.data());
-            b.putFloat(viewW);
-            b.putFloat(viewH);
-            b.putFloat(focusDistance);
-            b.putFloat(currentBlur);
-            b.putFloat(smoothedCinematicBlur);   // antes era projA = 0.0f
-            b.putFloat(cinematicRefDistance);    // antes era projB = 0.0f
-            b.putInt(passIndex);
-            b.putFloat(NEAR_PLANE);
-            b.putFloat(client.gameRenderer.getDepthFar());
-            b.putInt(switch (config.quality) {
-                case QUALITY -> config.bokehRings();
-                default      -> config.gaussianSamples; // Dual Kawase no lo usa
-            });
-            b.putFloat(config.blurIntensity);
-            b.putFloat(nearBlur);
-            b.putFloat(nearSharp);
-            b.putInt(config.bokehShape.ordinal());
-            b.putFloat(lightStrength);
-            b.putInt(emissionMode);
-            b.putFloat(focusMargin(config));
-        }
+    private static EffectValues effectValues(DofConfig config) {
+        int samples = switch (config.quality) {
+            case QUALITY -> config.bokehRings();
+            default      -> config.gaussianSamples; // Dual Kawase no lo usa
+        };
+        return new EffectValues(focusDistance, currentBlur, smoothedCinematicBlur, cinematicRefDistance,
+                samples, config.blurIntensity, smoothedNearBlur, nearSharpDistance,
+                config.bokehShape.ordinal(), lightStrength, focusMargin(config));
     }
 
     // Detrás de lo enfocado quedan nítidos 2 bloques. A lo lejos son más: un edificio
@@ -782,8 +689,6 @@ public class DofShaderManager {
                 ? Math.max(1.0f, focusDistance / FULL_MARGIN_DISTANCE) : 1.0f;
     }
 
-    // ── PostChain ─────────────────────────────────────────────────────────
-
     private static Identifier currentEffect() {
         return switch (DofConfigManager.getConfig().quality) {
             case PERFORMANCE -> DOF_KAWASE_ID;
@@ -792,29 +697,10 @@ public class DofShaderManager {
         };
     }
 
-    private static PostChain loadChain(Minecraft client, Identifier effect) {
-        try {
-            net.minecraft.client.renderer.ShaderManager.CompilationCache cache =
-                    ((ShaderManagerAccessor) client.getShaderManager())
-                            .getCompilationCache();
-            if (cache == null) return null;
-            PostChain chain = cache.getOrLoadPostChain(
-                    effect, LevelTargetBundle.MAIN_TARGETS);
-            loadErrorLogged.remove(effect);
-            return chain;
-        } catch (Exception e) {
-            if (loadErrorLogged.add(effect))
-                DepthOfFieldMod.LOGGER.error("Failed to load the shader {}", effect, e);
-            return null;
-        }
-    }
-
     // ── Invalidation ──────────────────────────────────────────────────────
 
     public static void invalidate() {
-        for (ManagedUniformBuffer ubo : passUBOs) ubo.reset();
-        for (ManagedUniformBuffer ubo : handUBOs) ubo.reset();
-        loadErrorLogged.clear();
+        EffectRunner.reset();
         currentBlur   = 0.0f;
         hitDistance   = 999.0f;
         smoothedTargetBlur = 0.0f;
