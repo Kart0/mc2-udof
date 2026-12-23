@@ -27,14 +27,6 @@ dev_jvm_args = [
 	"-XX:+UseStringDeduplication",
 	"-Dfile.encoding=UTF-8"
 ]
-dev_jvm_args_mixin_debug = [
-	"-Dmixin.env.remapRefMap=true",
-	"-Dmixin.debug.verbose=true",
-	"-Dmixin.debug.verify=true",
-	"-Dmixin.debug.countInjections=true",
-	"-Dmixin.debug=true",
-	"-Dmixin.debug.export=true"
-]
 [[mod.pom.developers]]
 id = "karto"
 name = "KartO"

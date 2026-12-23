@@ -32,8 +32,7 @@ platform {
 
 loom {
 	accessWidenerPath = rootProject.file("src/main/resources/aw/${sc.current.version}.accesswidener")
-	val devJvmArgs = propsList("mod", "dev_jvm_args") +
-		propsList("mod", "dev_jvm_args_mixin_debug")
+	val devJvmArgs = propsList("mod", "dev_jvm_args")
 	runs.named("client") {
 		client()
 		generateRunConfig.set(true)

@@ -34,8 +34,7 @@ neoForge {
 	}
 
 	runs {
-		val devJvmArgs = propsList("mod", "dev_jvm_args") +
-			propsList("mod", "dev_jvm_args_mixin_debug")
+		val devJvmArgs = propsList("mod", "dev_jvm_args")
 		register("client") {
 			client()
 			gameDirectory = file("run/")
