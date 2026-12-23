@@ -43,7 +43,11 @@ public class NeoforgePlatform implements Platform {
 
 	@Override
 	public String mcVersion() {
+		//? >=1.21.11 {
 		return SharedConstants.getCurrentVersion().name();
+		//?} else {
+		/^return SharedConstants.getCurrentVersion().getName();
+		^///?}
 	}
 
 	@Override
@@ -58,7 +62,11 @@ public class NeoforgePlatform implements Platform {
 
 	@Override
 	public boolean isDevelopmentEnvironment() {
+		//? >=1.21.11 {
 		return !FMLEnvironment.isProduction();
+		//?} else {
+		/^return !FMLEnvironment.production;
+		^///?}
 	}
 }
 *///?}

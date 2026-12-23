@@ -49,6 +49,10 @@ deps.fabric-api = "0.141.4+1.21.11"
 deps.modmenu = "17.0.0"
 
 # deps.neoforge is the version of the test game and also the minimum players need.
+[neoforge."1.21.1"]
+deps.minecraft = "1.21.1"
+deps.neoforge = "21.1.250"
+
 [neoforge."1.21.11"]
 deps.minecraft = "1.21.11"
 deps.neoforge = "21.11.42"

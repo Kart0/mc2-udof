@@ -15,7 +15,11 @@ public class NeoforgeCommands {
 		event.getDispatcher().register(literal("udof").then(literal("config").executes(context -> {
 			// Scheduled, so the chat screen closing does not take the config screen with it.
 			Minecraft client = Minecraft.getInstance();
+			//? >=1.21.11 {
 			client.schedule(() -> client.setScreen(new DofConfigScreen(null)));
+			//?} else {
+			/^client.tell(() -> client.setScreen(new DofConfigScreen(null)));
+			^///?}
 			return 1;
 		})));
 	}
