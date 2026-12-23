@@ -24,12 +24,12 @@ float blurAt(float rawDepth) {
     float diff = dist - hitDistance;
     if (nearBlur > 0.5) diff = abs(diff);
     float focus = clamp(diff / 2.0, 0.0, 1.0) * blurAmount;
-    float cinematic = smoothstep(3.0, 6.5, dist - cinematicRefDist) * cinematicBlur;
-    return max(focus, cinematic);
+    float cinematic = smoothstep(6.0, 9.5, dist - cinematicRefDist) * cinematicBlur;
+    return min(focus + cinematic, 1.0); // one fades out while the other comes in
 }
 
 float strongestBlur() {
-    return max(blurAmount, cinematicBlur);
+    return min(blurAmount + cinematicBlur, 1.0);
 }
 
 // Spacing of the Dual Kawase samples. Above 100% intensity they also move apart.

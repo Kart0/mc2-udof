@@ -80,12 +80,12 @@ void main() {
     if (cinematicBlur > 0.001) {
         float cineDiff = pixelDist - cinematicRefDist;
         if (cineDiff > 0.0) {
-            float cineFade = smoothstep(3.0, 6.5, cineDiff); //el primer x.x es el inicio y el segundo x.x es el final
+            float cineFade = smoothstep(6.0, 9.5, cineDiff); //el primer x.x es el inicio y el segundo x.x es el final
             cinematicContribution = cinematicBlur * cineFade;
         }
     }
 
-    float finalBlur = max(normalBlur, cinematicContribution);
+    float finalBlur = min(normalBlur + cinematicContribution, 1.0); // uno se apaga mientras entra el otro
 
     if (finalBlur < 0.001) {
         fragColor = texture(DiffuseSampler, texCoord);

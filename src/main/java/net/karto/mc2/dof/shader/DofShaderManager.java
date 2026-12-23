@@ -56,7 +56,7 @@ public class DofShaderManager {
     private static final float SPEED_SOLID_MIN  = 0.0035f;
     private static final float SPEED_SOLID_MAX  = 0.0075f;
     private static final float SPEED_FAR_TARGET = 0.009f; // tercera persona, con la cámara lejos
-    private static final float SPEED_FADEOUT    = 0.016f;
+    private static final float SPEED_FADEOUT    = 0.064f; // se va en unos 0.3 s
 
     // Cambio de foco: la distancia enfocada viaja de un punto a otro, como en una lente
     private static final float SPEED_FOCUS_PULL = 0.02f;
@@ -64,8 +64,7 @@ public class DofShaderManager {
 
     // Cinematic Background — blur base constante para el fondo en 3ra persona
     private static final float CINEMATIC_BASE_BLUR   = 0.5f; //INTENSIDAD DE CINEMATIC BACKGROUND, DEFAULT 0.35f
-    private static final float CINEMATIC_FOCUS_BOOST = 1.3f; //BOOST AL ENFOCAR ALGO, DEFAULT 1.3f
-    private static final float CINEMATIC_LERP_SPEED  = 0.06f;
+    private static final float CINEMATIC_LERP_SPEED  = 0.06f; // al salir de 3ra persona o apagar la opción
 
     private static final Set<Identifier> EXCLUDED_BLOCKS = Set.of(
             Identifier.fromNamespaceAndPath("minecraft", "tall_grass"),
@@ -102,7 +101,6 @@ public class DofShaderManager {
     // Cinematic Background — estado
     private static float cinematicRefDistance = 999.0f;
     private static float smoothedCinematicBlur = 0.0f;
-    private static float smoothedCinematicRef  = 999.0f;
 
     // Bokeh — cuánto resaltan las luces: 1 a oscuras, 0 a pleno sol
     private static float lightStrength = 0.0f;
@@ -161,14 +159,16 @@ public class DofShaderManager {
             float camToPlayer = (float) camera.position()
                     .distanceTo(client.player.getEyePosition());
             hitDistance = camToPlayer;
-            hasTarget   = camToPlayer <= smoothedEffectiveTrigger;
-            // Referencia cinematográfica: distancia cámara→jugador
+            // Con Cinematic Background el jugador no cuenta como algo enfocado:
+            // en esta vista el fondo es siempre del cinematográfico
+            hasTarget   = camToPlayer <= smoothedEffectiveTrigger
+                    && !config.cinematicBackground;
             cinematicRefDistance = camToPlayer;
 
             // Usamos effectiveTrigger para que el zoom extienda el rango
             // igual que en los otros modos, pero targetBlur se escala por zoom
             // para que el personaje no reciba blur excesivo
-            if (camToPlayer <= smoothedEffectiveTrigger) {
+            if (hasTarget) {
                 float baseBlur =
                         1.0f - (camToPlayer / smoothedEffectiveTrigger);
                 targetBlur = Math.min(1.0f,
@@ -246,15 +246,11 @@ public class DofShaderManager {
         }
 
         // ── Referencia cinematográfica ──────────────────────────────────
-        // Si se encontró un objetivo real, usamos su distancia (ya corregida).
-        // Si no hay objetivo (closestHit >= trigger) y estamos en 3ra persona
-        // trasera, usamos la distancia cámara→jugador como referencia fija,
-        // así el fondo siempre tiene un punto de comparación coherente.
-        if (closestHit >= effectiveTrigger && cameraType == CameraType.THIRD_PERSON_BACK) {
+        // La zona nítida se mide siempre desde el jugador. En 1ra persona se
+        // conserva la última, mientras el blur cinematográfico se apaga.
+        if (cameraType == CameraType.THIRD_PERSON_BACK) {
             cinematicRefDistance = (float) camera.position()
                     .distanceTo(client.player.getEyePosition());
-        } else {
-            cinematicRefDistance = hitDistance;
         }
 
 // ── Caso 1: primera persona con zoom ──────────────────────────────
@@ -327,9 +323,6 @@ public class DofShaderManager {
                     : pullFocus(focusDistance, hitDistance, config);
         }
 
-        boolean snap = cameraChanged || smoothedCinematicBlur < BLUR_INVISIBLE;
-        smoothedCinematicRef = snap ? cinematicRefDistance
-                : pullFocus(smoothedCinematicRef, cinematicRefDistance, config);
     }
 
     // Avanza por proporción y no por metros: de 1 a 2 bloques se nota tanto como de 2 a 4
@@ -360,23 +353,18 @@ public class DofShaderManager {
         currentBlur += (targetBlur - currentBlur) * smoothing(smoothSpeed);
 
         // ── Cinematic Background ────────────────────────────────────────
-        // Solo aplica en 3ra persona (trasera/frontal). El fondo mantiene
-        // un blur base constante SIEMPRE, y se intensifica sutilmente
-        // cuando hay un objetivo enfocado (currentBlur > umbral).
+        // Solo aplica en 3ra persona (trasera/frontal) y mientras no haya nada
+        // enfocado. Se turna con el enfoque normal a su misma velocidad: la suma
+        // de los dos va de un blur al otro sin que el fondo se aclare a la mitad.
         boolean cinematicEligible = config.cinematicBackground
                 && (cameraType == CameraType.THIRD_PERSON_BACK
                 || cameraType == CameraType.THIRD_PERSON_FRONT);
 
-        float targetCinematic = 0.0f;
-        if (cinematicEligible) {
-            boolean hasFocus = currentBlur > 0.05f;
-            targetCinematic = hasFocus
-                    ? CINEMATIC_BASE_BLUR * CINEMATIC_FOCUS_BOOST
-                    : CINEMATIC_BASE_BLUR;
-        }
+        float targetCinematic = cinematicEligible && !hasTarget
+                ? CINEMATIC_BASE_BLUR : 0.0f;
         smoothedCinematicBlur +=
                 (targetCinematic - smoothedCinematicBlur)
-                        * smoothing(CINEMATIC_LERP_SPEED);
+                        * smoothing(cinematicEligible ? smoothSpeed : CINEMATIC_LERP_SPEED);
 
         // Ya no podemos salir temprano solo mirando currentBlur — el blur
         // cinematográfico de fondo debe seguir renderizándose aunque no
@@ -625,7 +613,7 @@ public class DofShaderManager {
             b.putFloat(focusDistance);
             b.putFloat(currentBlur);
             b.putFloat(smoothedCinematicBlur);   // antes era projA = 0.0f
-            b.putFloat(smoothedCinematicRef);    // antes era projB = 0.0f
+            b.putFloat(cinematicRefDistance);    // antes era projB = 0.0f
             b.putInt(passIndex);
             b.putFloat(NEAR_PLANE);
             b.putFloat(client.gameRenderer.getDepthFar());
@@ -681,7 +669,6 @@ public class DofShaderManager {
         smoothedCinematicBlur = 0.0f;
         focusDistance = 999.0f;
         hasTarget = false;
-        smoothedCinematicRef = 999.0f;
         lastCameraType = null;
     }
 }

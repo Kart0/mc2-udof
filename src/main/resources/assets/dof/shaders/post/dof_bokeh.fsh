@@ -52,8 +52,8 @@ float blurAt(float rawDepth) {
     float mask = clamp(diff / 2.0, 0.0, 1.0);
     if (nearBlur > 0.5) mask = max(mask, clamp(-diff / 2.0, 0.0, 1.0));
 
-    float cinematic = cinematicBlur * smoothstep(3.0, 6.5, dist - cinematicRefDist);
-    return max(mask * blurAmount, cinematic);
+    float cinematic = cinematicBlur * smoothstep(6.0, 9.5, dist - cinematicRefDist);
+    return min(mask * blurAmount + cinematic, 1.0); // one fades out while the other comes in
 }
 
 float radiusOf(float blur) {
