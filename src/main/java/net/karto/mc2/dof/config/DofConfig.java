@@ -20,11 +20,9 @@ public class DofConfig {
 
     // Rangos de los sliders; al cargar se usan los mismos límites
     public static final int GAUSSIAN_MIN = 24, GAUSSIAN_MAX = 48;
-    public static final int KAWASE_MIN   = 5,  KAWASE_MAX   = 12;
     public static final int BOKEH_MIN    = 36, BOKEH_MAX    = 90;
 
     public int gaussianSamples  = 32;
-    public int kawaseIterations = 8;
     public int bokehSamples     = 60;
 
     // El Bokeh muestrea en anillos de 6, 12, 18... puntos: 3 anillos son 36, 4 son 60 y 5 son 90

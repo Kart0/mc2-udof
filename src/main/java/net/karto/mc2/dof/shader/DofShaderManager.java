@@ -82,6 +82,8 @@ public class DofShaderManager {
 
     private static final Identifier DOF_GAUSSIAN_ID =
             DepthOfFieldMod.id("dof_gaussian");
+    private static final Identifier DOF_KAWASE_ID =
+            DepthOfFieldMod.id("dof_kawase");
     private static final Identifier DOF_BOKEH_ID =
             DepthOfFieldMod.id("dof_bokeh");
 
@@ -106,11 +108,13 @@ public class DofShaderManager {
     private static float lightStrength = 0.0f;
     private static final float LIGHT_STRENGTH_SPEED = 0.03f;
 
-    private static final ManagedUniformBuffer[] passUBOs = {
-            new ManagedUniformBuffer(UBO_NAME, UBO_SIZE),
-            new ManagedUniformBuffer(UBO_NAME, UBO_SIZE),
-            new ManagedUniformBuffer(UBO_NAME, UBO_SIZE)
-    };
+    // El Dual Kawase es el que más pasos usa: bajar, subir y juntar
+    private static final ManagedUniformBuffer[] passUBOs =
+            new ManagedUniformBuffer[6];
+    static {
+        for (int i = 0; i < passUBOs.length; i++)
+            passUBOs[i] = new ManagedUniformBuffer(UBO_NAME, UBO_SIZE);
+    }
 
     private static final Set<Identifier> loadErrorLogged = new HashSet<>();
 
@@ -582,6 +586,10 @@ public class DofShaderManager {
         PostChain chain = loadChain(client, currentEffect());
         if (chain == null) return;
 
+        if (DofConfigManager.getConfig().quality == DofConfig.DofQuality.PERFORMANCE)
+            KawaseTargets.fit(chain, client.getMainRenderTarget().width,
+                    client.getMainRenderTarget().height);
+
         // Solo el Bokeh usa las luces
         int emissionMode = DofConfigManager.getConfig().quality == DofConfig.DofQuality.QUALITY
                 ? SharedEmission.update(client.getMainRenderTarget())
@@ -622,9 +630,8 @@ public class DofShaderManager {
             b.putFloat(NEAR_PLANE);
             b.putFloat(client.gameRenderer.getDepthFar());
             b.putInt(switch (config.quality) {
-                case PERFORMANCE -> config.kawaseIterations;
-                case QUALITY     -> config.bokehRings();
-                default          -> config.gaussianSamples;
+                case QUALITY -> config.bokehRings();
+                default      -> config.gaussianSamples; // Dual Kawase no lo usa
             });
             b.putFloat(config.blurIntensity);
             b.putFloat(config.nearBlurMode == DofConfig.NearBlurMode.ON ? 1.0f : 0.0f);
@@ -636,10 +643,12 @@ public class DofShaderManager {
 
     // ── PostChain ─────────────────────────────────────────────────────────
 
-    // Dual Kawase todavía usa el gaussiano, con menos muestras
     private static Identifier currentEffect() {
-        return DofConfigManager.getConfig().quality == DofConfig.DofQuality.QUALITY
-                ? DOF_BOKEH_ID : DOF_GAUSSIAN_ID;
+        return switch (DofConfigManager.getConfig().quality) {
+            case PERFORMANCE -> DOF_KAWASE_ID;
+            case BALANCED    -> DOF_GAUSSIAN_ID;
+            case QUALITY     -> DOF_BOKEH_ID;
+        };
     }
 
     private static PostChain loadChain(Minecraft client, Identifier effect) {

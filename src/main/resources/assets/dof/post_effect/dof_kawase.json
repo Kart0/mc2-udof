@@ -1,0 +1,228 @@
+{
+  "targets": {
+    "down_1": {},
+    "down_2": {},
+    "down_3": {},
+    "up_1": {},
+    "up_2": {},
+    "result": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_kawase_prefilter",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "MainDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        }
+      ],
+      "output": "down_1",
+      "uniforms": {
+        "DofParamsUniforms": [
+          { "name": "viewWidth", "type": "float", "value": 1920.0 },
+          { "name": "viewHeight", "type": "float", "value": 1080.0 },
+          { "name": "hitDistance", "type": "float", "value": 999.0 },
+          { "name": "blurAmount", "type": "float", "value": 0.0 },
+          { "name": "cinematicBlur", "type": "float", "value": 0.0 },
+          { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
+          { "name": "passIndex", "type": "int", "value": 0 },
+          { "name": "nearPlane", "type": "float", "value": 0.05 },
+          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "samples", "type": "int", "value": 32 },
+          { "name": "blurIntensity", "type": "float", "value": 1.0 },
+          { "name": "nearBlur", "type": "float", "value": 0.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_kawase_down",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "down_1",
+          "bilinear": true
+        }
+      ],
+      "output": "down_2",
+      "uniforms": {
+        "DofParamsUniforms": [
+          { "name": "viewWidth", "type": "float", "value": 1920.0 },
+          { "name": "viewHeight", "type": "float", "value": 1080.0 },
+          { "name": "hitDistance", "type": "float", "value": 999.0 },
+          { "name": "blurAmount", "type": "float", "value": 0.0 },
+          { "name": "cinematicBlur", "type": "float", "value": 0.0 },
+          { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
+          { "name": "passIndex", "type": "int", "value": 0 },
+          { "name": "nearPlane", "type": "float", "value": 0.05 },
+          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "samples", "type": "int", "value": 32 },
+          { "name": "blurIntensity", "type": "float", "value": 1.0 },
+          { "name": "nearBlur", "type": "float", "value": 0.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_kawase_down",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "down_2",
+          "bilinear": true
+        }
+      ],
+      "output": "down_3",
+      "uniforms": {
+        "DofParamsUniforms": [
+          { "name": "viewWidth", "type": "float", "value": 1920.0 },
+          { "name": "viewHeight", "type": "float", "value": 1080.0 },
+          { "name": "hitDistance", "type": "float", "value": 999.0 },
+          { "name": "blurAmount", "type": "float", "value": 0.0 },
+          { "name": "cinematicBlur", "type": "float", "value": 0.0 },
+          { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
+          { "name": "passIndex", "type": "int", "value": 0 },
+          { "name": "nearPlane", "type": "float", "value": 0.05 },
+          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "samples", "type": "int", "value": 32 },
+          { "name": "blurIntensity", "type": "float", "value": 1.0 },
+          { "name": "nearBlur", "type": "float", "value": 0.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_kawase_up_mix",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "down_3",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Level",
+          "target": "down_2",
+          "bilinear": true
+        }
+      ],
+      "output": "up_2",
+      "uniforms": {
+        "DofParamsUniforms": [
+          { "name": "viewWidth", "type": "float", "value": 1920.0 },
+          { "name": "viewHeight", "type": "float", "value": 1080.0 },
+          { "name": "hitDistance", "type": "float", "value": 999.0 },
+          { "name": "blurAmount", "type": "float", "value": 0.0 },
+          { "name": "cinematicBlur", "type": "float", "value": 0.0 },
+          { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
+          { "name": "passIndex", "type": "int", "value": 0 },
+          { "name": "nearPlane", "type": "float", "value": 0.05 },
+          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "samples", "type": "int", "value": 32 },
+          { "name": "blurIntensity", "type": "float", "value": 1.0 },
+          { "name": "nearBlur", "type": "float", "value": 0.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_kawase_up",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "up_2",
+          "bilinear": true
+        }
+      ],
+      "output": "up_1",
+      "uniforms": {
+        "DofParamsUniforms": [
+          { "name": "viewWidth", "type": "float", "value": 1920.0 },
+          { "name": "viewHeight", "type": "float", "value": 1080.0 },
+          { "name": "hitDistance", "type": "float", "value": 999.0 },
+          { "name": "blurAmount", "type": "float", "value": 0.0 },
+          { "name": "cinematicBlur", "type": "float", "value": 0.0 },
+          { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
+          { "name": "passIndex", "type": "int", "value": 0 },
+          { "name": "nearPlane", "type": "float", "value": 0.05 },
+          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "samples", "type": "int", "value": 32 },
+          { "name": "blurIntensity", "type": "float", "value": 1.0 },
+          { "name": "nearBlur", "type": "float", "value": 0.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "dof:post/dof_kawase_composite",
+      "inputs": [
+        {
+          "sampler_name": "Diffuse",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "MainDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        },
+        {
+          "sampler_name": "Soft",
+          "target": "down_1",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Blurred",
+          "target": "up_1",
+          "bilinear": true
+        }
+      ],
+      "output": "result",
+      "uniforms": {
+        "DofParamsUniforms": [
+          { "name": "viewWidth", "type": "float", "value": 1920.0 },
+          { "name": "viewHeight", "type": "float", "value": 1080.0 },
+          { "name": "hitDistance", "type": "float", "value": 999.0 },
+          { "name": "blurAmount", "type": "float", "value": 0.0 },
+          { "name": "cinematicBlur", "type": "float", "value": 0.0 },
+          { "name": "cinematicRefDist", "type": "float", "value": 999.0 },
+          { "name": "passIndex", "type": "int", "value": 0 },
+          { "name": "nearPlane", "type": "float", "value": 0.05 },
+          { "name": "farPlane", "type": "float", "value": 256.0 },
+          { "name": "samples", "type": "int", "value": 32 },
+          { "name": "blurIntensity", "type": "float", "value": 1.0 },
+          { "name": "nearBlur", "type": "float", "value": 0.0 }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "result"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

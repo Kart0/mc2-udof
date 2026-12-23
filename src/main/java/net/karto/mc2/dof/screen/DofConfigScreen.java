@@ -24,7 +24,6 @@ public class DofConfigScreen extends Screen {
     private static final float DEFAULT_INTENSITY  = 1.0f;
 
     private AbstractSliderButton gaussianSlider;
-    private AbstractSliderButton kawaseSlider;
     private AbstractSliderButton bokehSlider;
     private CycleButton<DofConfig.DofQuality> styleButton;
     private CycleButton<DofConfig.BokehShape> shapeButton;
@@ -41,6 +40,7 @@ public class DofConfigScreen extends Screen {
 
     private static final int STYLE_WIDTH       = 155;
     private static final int STYLE_WIDTH_BOKEH = 90;
+    private static final int STYLE_WIDTH_ALONE = 200;
 
     private int topY;
     private int rowStep;
@@ -120,16 +120,12 @@ public class DofConfigScreen extends Screen {
         gaussianSlider = makeSamplesSlider(cx + 60, blurStyleY, config.gaussianSamples,
                 DofConfig.GAUSSIAN_MIN, DofConfig.GAUSSIAN_MAX, 4,
                 v -> config.gaussianSamples = v, v -> v);
-        kawaseSlider = makeSamplesSlider(cx + 60, blurStyleY, config.kawaseIterations,
-                DofConfig.KAWASE_MIN, DofConfig.KAWASE_MAX, 1,
-                v -> config.kawaseIterations = v, v -> v);
         bokehSlider = makeSamplesSlider(cx + 60, blurStyleY, config.bokehRings(),
                 DofConfig.BOKEH_MIN_RINGS, DofConfig.BOKEH_MAX_RINGS, 1,
                 v -> config.bokehSamples = DofConfig.samplesInRings(v),
                 DofConfig::samplesInRings);
 
         this.addRenderableWidget(gaussianSlider);
-        this.addRenderableWidget(kawaseSlider);
         this.addRenderableWidget(bokehSlider);
 
         // Style — tooltip nativo con Performance/Balanced/Quality
@@ -340,12 +336,15 @@ public class DofConfigScreen extends Screen {
 
     private void updateStyleRow() {
         boolean bokeh = config.quality == DofConfig.DofQuality.QUALITY;
-        styleButton.setWidth(bokeh ? STYLE_WIDTH_BOKEH : STYLE_WIDTH);
+        // Dual Kawase no tiene muestras que ajustar
+        styleButton.setWidth(switch (config.quality) {
+            case PERFORMANCE -> STYLE_WIDTH_ALONE;
+            case BALANCED    -> STYLE_WIDTH;
+            case QUALITY     -> STYLE_WIDTH_BOKEH;
+        });
         shapeButton.visible = bokeh;
         gaussianSlider.visible =
                 config.quality == DofConfig.DofQuality.BALANCED;
-        kawaseSlider.visible   =
-                config.quality == DofConfig.DofQuality.PERFORMANCE;
         bokehSlider.visible    = bokeh;
     }
 

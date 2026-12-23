@@ -63,8 +63,6 @@ public class DofConfigManager {
 		read(json, "blurIntensity", v -> config.blurIntensity = inRange(v, 0.5f, 1.5f));
 		read(json, "gaussianSamples", v -> config.gaussianSamples =
 				Math.clamp(v.getAsInt(), DofConfig.GAUSSIAN_MIN, DofConfig.GAUSSIAN_MAX));
-		read(json, "kawaseIterations", v -> config.kawaseIterations =
-				Math.clamp(v.getAsInt(), DofConfig.KAWASE_MIN, DofConfig.KAWASE_MAX));
 		read(json, "bokehSamples", v -> config.bokehSamples =
 				Math.clamp(v.getAsInt(), DofConfig.BOKEH_MIN, DofConfig.BOKEH_MAX));
 	}
