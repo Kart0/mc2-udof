@@ -16,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LevelRenderer.class)
+// After Iris, which has the default priority and covers the image with the one of its shader pack
+@Mixin(value = LevelRenderer.class, priority = 1500)
 @MixinEnvironment(type = MixinEnvironment.Env.CLIENT)
 public class MixinLevelRenderer {
 
@@ -47,7 +48,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LevelRenderer.class)
+// After Iris, which has the default priority and covers the image with the one of its shader pack
+@Mixin(value = LevelRenderer.class, priority = 1500)
 @MixinEnvironment(type = MixinEnvironment.Env.CLIENT)
 public class MixinLevelRenderer {
 

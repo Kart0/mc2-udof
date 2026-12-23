@@ -21,6 +21,7 @@ layout(std140) uniform DofParamsUniforms {
     float lightStrength;
     int   emissionMode;
     float focusMargin; // 1 hasta 8 bloques; después crece con la distancia
+    float handNear;
 };
 
 in  vec2 texCoord;

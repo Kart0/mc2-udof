@@ -60,7 +60,7 @@ final class EffectRunner {
             try (GpuBuffer.MappedView view = RenderSystem.getDevice()
                     .createCommandEncoder().mapBuffer(buffer, false, true)) {
                 values.write(view.data(), main.width, main.height, i,
-                        client.gameRenderer.getDepthFar(), emissionMode);
+                        EffectValues.farPlane(client.gameRenderer.getProjectionMatrix(70)), emissionMode);
             } catch (RuntimeException e) {
                 if (buffers[i].resetIfClosed(e)) return;
                 throw e;
@@ -138,7 +138,7 @@ final class EffectRunner {
 
         Minecraft client = Minecraft.getInstance();
         RenderTarget main = client.getMainRenderTarget();
-        effect.draw(main, TARGETS, values, client.gameRenderer.getDepthFar(),
+        effect.draw(main, TARGETS, values, EffectValues.farPlane(client.gameRenderer.getProjectionMatrix(70)),
                 sharedLights ? LIGHTS_BY_BRIGHTNESS : NO_LIGHTS);
     }
 

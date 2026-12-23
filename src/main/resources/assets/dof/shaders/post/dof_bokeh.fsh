@@ -29,6 +29,7 @@ layout(std140) uniform DofParamsUniforms {
     float lightStrength; // 1 in the dark, 0 in daylight
     int   emissionMode;  // 0 find lights by brightness, 1 use Emission, 2 and TerrainEmission
     float focusMargin;   // 1 up to 8 blocks, then grows with the distance
+    float handNear;
 };
 
 in  vec2 texCoord;

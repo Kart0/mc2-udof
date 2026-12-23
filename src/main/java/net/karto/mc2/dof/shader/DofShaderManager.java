@@ -24,6 +24,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.karto.mc2.dof.DepthOfFieldMod;
+import net.karto.mc2.dof.compat.ShaderPacks;
 import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 import net.karto.mc2.dof.mixin.GameRendererAccessor;
@@ -378,10 +379,10 @@ public class DofShaderManager {
     }
 
     // La misma regla que nearAt() en dof_mask.glsl: enfocando muy cerca, la mano queda nítida
-    private static float handBlur() {
+    private static float handShare() {
         float start = nearSharpDistance * 0.4f;
         float t = Math.clamp((HAND_DISTANCE - start) / (nearSharpDistance - start), 0.0f, 1.0f);
-        return smoothedNearBlur * smoothedHandShare * (1.0f - t * t * (3.0f - 2.0f * t));
+        return smoothedHandShare * (1.0f - t * t * (3.0f - 2.0f * t));
     }
 
     // Avanza por proporción y no por metros: de 1 a 2 bloques se nota tanto como de 2 a 4
@@ -694,8 +695,9 @@ public class DofShaderManager {
         Minecraft client = Minecraft.getInstance();
         if (!config.enabled || client.player == null || client.level == null) return;
 
-        float blur = handBlur();
-        if (blur < BLUR_INVISIBLE) return;
+        // Con un paquete de shaders la mano ya salió junto con el mundo
+        float blur = smoothedNearBlur * handShare();
+        if (blur < BLUR_INVISIBLE || ShaderPacks.inUse()) return;
 
         Identifier effect = config.quality == DofConfig.DofQuality.QUALITY
                 ? DOF_HAND_BOKEH_ID : DOF_HAND_ID;
@@ -711,7 +713,8 @@ public class DofShaderManager {
         };
         return new EffectValues(focusDistance, currentBlur, smoothedCinematicBlur, cinematicRefDistance,
                 samples, config.blurIntensity, smoothedNearBlur, nearSharpDistance,
-                config.bokehShape.ordinal(), lightStrength, focusMargin(config));
+                config.bokehShape.ordinal(), lightStrength, focusMargin(config),
+                ShaderPacks.inUse() ? handShare() : 1.0f);
     }
 
     // Detrás de lo enfocado quedan nítidos 2 bloques. A lo lejos son más: un edificio

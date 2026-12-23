@@ -62,6 +62,11 @@ repositories {
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
 }
 
+// Third-party mods to test with go in devmods/<version>-fabric/ instead of run/mods, so that Loom gives
+// them this version's names. On NeoForge they go in run/mods as they are.
+val devMods = rootProject.file("devmods/${sc.current.project}")
+	.listFiles()?.filter { it.extension == "jar" }.orEmpty()
+
 configurations.all {
 	resolutionStrategy {
 		force("net.fabricmc:fabric-loader:${prop("deps.fabric-loader-dev")}")
@@ -84,4 +89,9 @@ dependencies {
 	// Optional dependency: compiled against for its settings button, shipped by nobody.
 	modCompileOnly("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
 	modLocalRuntime("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
+	devMods.forEach { jar ->
+		modLocalRuntime(files(jar))
+		// The libraries inside it, which Loom leaves out. Its Fabric API modules come with fabric-api.
+		runtimeOnly(zipTree(jar).matching { include("META-INF/jars/*.jar"); exclude("META-INF/jars/fabric-*.jar") })
+	}
 }

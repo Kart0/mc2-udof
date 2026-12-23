@@ -16,6 +16,7 @@ layout(std140) uniform DofParamsUniforms {
     float lightStrength;
     int   emissionMode;
     float focusMargin;
+    float handNear;
 };
 
 float linearDepth(float rawDepth) {
@@ -44,6 +45,9 @@ float spread() {
 
 // How blurred a pixel is for standing in front of the focus: 0 from nearSharp on, 1 at 40% of it.
 float nearAt(float rawDepth) {
+    // Shader packs draw the hand with the world, flattened against the camera: nothing else is this
+    // close (0.11 blocks). handNear is 1 without them.
+    if (handNear < 1.0 && rawDepth < 0.563) return handNear;
     return 1.0 - smoothstep(nearSharp * 0.4, nearSharp, linearDepth(rawDepth));
 }
 

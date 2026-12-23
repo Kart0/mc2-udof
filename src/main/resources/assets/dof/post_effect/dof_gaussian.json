@@ -110,6 +110,11 @@
             "name": "focusMargin",
             "type": "float",
             "value": 1.0
+          },
+          {
+            "name": "handNear",
+            "type": "float",
+            "value": 1.0
           }
         ]
       }
@@ -214,6 +219,11 @@
           },
           {
             "name": "focusMargin",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "handNear",
             "type": "float",
             "value": 1.0
           }
@@ -321,6 +331,11 @@
             "name": "focusMargin",
             "type": "float",
             "value": 1.0
+          },
+          {
+            "name": "handNear",
+            "type": "float",
+            "value": 1.0
           }
         ]
       }
@@ -420,6 +435,11 @@
           },
           {
             "name": "focusMargin",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "handNear",
             "type": "float",
             "value": 1.0
           }
@@ -526,6 +546,11 @@
           },
           {
             "name": "focusMargin",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "handNear",
             "type": "float",
             "value": 1.0
           }
@@ -641,6 +666,11 @@
           },
           {
             "name": "focusMargin",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "handNear",
             "type": "float",
             "value": 1.0
           }

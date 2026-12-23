@@ -8,6 +8,7 @@ build/
 !**/src/test/**/build/
 
 run/
+devmods/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
