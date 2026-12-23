@@ -41,4 +41,4 @@ fun RepositoryHandler.strictMaven(
 }
 
 val JSON = Json { prettyPrint = true; encodeDefaults = true; explicitNulls = false }
-val TOML = Toml { }
+val TOML = Toml { explicitNulls = false }

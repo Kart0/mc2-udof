@@ -95,6 +95,10 @@ sealed class Loader(val id: String) {
 			addDeps(ctx.extension.dependencies.optional, "optional")
 			addDeps(ctx.extension.dependencies.incompatible, "incompatible")
 
+			// NeoForge 26.2 renamed it, and warns the player when it finds the old name
+			val icon = "assets/icon.png"
+			val newIconName = ctx.stonecutter.current.parsed >= "26.2"
+
 			val manifest = ForgeManifest(
 				license = ctx.licenseName,
 				issueTrackerURL = ctx.issuesUrl,
@@ -106,8 +110,8 @@ sealed class Loader(val id: String) {
 						version = ctx.baseVersion,
 						displayURL = ctx.homepageUrl,
 						modUrl = ctx.homepageUrl,
-						logoFile = "assets/icon.png",
-						iconFile = "assets/icon.png", // NeoForge 26.2 +
+						logoFile = icon.takeUnless { newIconName },
+						iconFile = icon.takeIf { newIconName },
 						authors = ctx.authors.joinToString(", "),
 						credits = "${ctx.authors.joinToString(", ")} Contributors: ${ctx.contributors.joinToString(", ")}",
 						description = ctx.description
