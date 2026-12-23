@@ -67,13 +67,20 @@ mixin {
 	config("${prop("mod.id")}.mixins.json")
 }
 
+// Third-party mods to test with go in devmods/<version>-forge/ instead of run/mods, so that they get
+// the names the test game uses. Only a mod that comes from a repository does, hence the flatDir.
+val devModsDir = rootProject.file("devmods/${sc.current.project}")
+val devMods = devModsDir.listFiles()?.filter { it.extension == "jar" }.orEmpty()
+
 repositories {
 	mavenCentral()
+	flatDir { dirs(devModsDir) }
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
 }
 
 dependencies {
 	annotationProcessor("org.spongepowered:mixin:${libs.versions.mixin.get()}:processor")
+	devMods.forEach { modRuntimeOnly("devmods:${it.nameWithoutExtension}:local") }
 
 	// implementation(libs.moulberry.mixinconstraints)
 	// jarJar(libs.moulberry.mixinconstraints)
