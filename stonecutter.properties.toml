@@ -61,3 +61,8 @@ deps.neoforge = "21.1.250"
 [neoforge."1.21.11"]
 deps.minecraft = "1.21.11"
 deps.neoforge = "21.11.42"
+
+# deps.forge: the same as deps.neoforge.
+[forge."1.20.1"]
+deps.minecraft = "1.20.1"
+deps.forge = "47.4.10"

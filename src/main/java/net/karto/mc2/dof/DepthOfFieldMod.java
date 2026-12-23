@@ -12,6 +12,9 @@ import net.karto.mc2.dof.platform.fabric.FabricPlatform;
 //? neoforge {
 /*import net.karto.mc2.dof.platform.neoforge.NeoforgePlatform;
 *///?}
+//? forge {
+/*import net.karto.mc2.dof.platform.forge.ForgePlatform;
+*///?}
 
 /**
  * Shared entry point. Everything that needs a loader's own API lives in {@code platform/<loader>}.
@@ -40,6 +43,9 @@ public class DepthOfFieldMod {
 		//?}
 		//? neoforge {
 		/*return new NeoforgePlatform();
+		*///?}
+		//? forge {
+		/*return new ForgePlatform();
 		*///?}
 	}
 

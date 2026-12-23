@@ -13,7 +13,7 @@ public interface Platform {
 
 	Path configDir();
 
-	/** Something another mod offers under this name, or null: Fabric's object share, NeoForge's mod messages. */
+	/** Something another mod offers under this name, or null: Fabric's object share, (Neo)Forge's mod messages. */
 	@Nullable Object sharedObject(String key);
 
 	boolean isDevelopmentEnvironment();

@@ -150,10 +150,15 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 	private fun Project.configureProcessResources(ctx: Context) {
 		val javaVersionValue = "JAVA_${ctx.javaVersion.majorVersion}"
 		val excluded = ctx.loader.excludedResources
+		val namesRefmap = ctx.loader is Loader.Forge
+		val packageWithRefmap = "\"refmap\": \"${ctx.modId}.mixins.refmap.json\", \"package\":"
 		tasks.named<ProcessResources>("processResources") {
 			dependsOn(tasks.named("stonecutterGenerate"), "kspKotlin")
 			filesMatching("*.mixins.json") {
 				expand("java" to javaVersionValue)
+				// Forge plays with other names than the ones we compile against, and a mixin config only finds them
+				// through the refmap it names.
+				if (namesRefmap) filter { line -> line.replace("\"package\":", packageWithRefmap) }
 			}
 			exclude(excluded)
 		}

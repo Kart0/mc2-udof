@@ -7,6 +7,12 @@ stonecutter {
 	replacements.string(current.parsed >= "1.21.11") {
 		replace("ResourceLocation", "Identifier")
 		replace("location()", "identifier()")
+		replace("camera.getPosition()", "camera.position()")
+		replace("cam.getPosition()", "cam.position()")
+		replace("getMainCamera().getBlockPosition()", "getMainCamera().blockPosition()")
+		replace("cam.getLookVector()", "cam.forwardVector()")
+		replace("cam.getLeftVector()", "cam.leftVector()")
+		replace("cam.getUpVector()", "cam.upVector()")
 	}
 }
 
@@ -14,7 +20,7 @@ platform {
 	loader = "forge"
 	dependencies {
 		required("minecraft") {
-			forgeLikeVersionRange = prop("deps.minecraft")
+			forgeLikeVersionRange = "[${prop("deps.minecraft")}]"
 		}
 		required("forge") {
 			forgeLikeVersionRange.set("[${prop("deps.forge")},)")
