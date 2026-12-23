@@ -71,10 +71,7 @@ void main() {
         }
     }
 
-    // Lo cercano: nítido desde nearSharp y desenfocado del todo al 40% de esa distancia
-    float nearContribution = (1.0 - smoothstep(nearSharp * 0.4, nearSharp, pixelDist)) * nearBlur;
-
-    float finalBlur = min(normalBlur + cinematicContribution + nearContribution, 1.0); // uno se apaga mientras entra el otro
+    float finalBlur = min(normalBlur + cinematicContribution, 1.0); // uno se apaga mientras entra el otro
 
     if (finalBlur < 0.001) {
         fragColor = texture(DiffuseSampler, texCoord);

@@ -33,12 +33,12 @@ layout(std140) uniform DofParamsUniforms {
 in  vec2 texCoord;
 out vec4 fragColor;
 
-const float PI = 3.14159265;
 
 const float MAX_RADIUS   = 21.0; // pixels on a 1080p screen, at full blur
 const float LIGHT_BOOST  = 16.0; // extra weight of a light over a normal pixel
 const int   FILL_RINGS   = 2;
-const float HEXAGON_SCALE = 1.1; // same area as the circle
+
+#moj_import <dof:dof_shape.glsl>
 
 float linearDepth(float rawDepth) {
     if (rawDepth <= 0.0001) return 500.0;
@@ -53,9 +53,8 @@ float blurAt(float rawDepth) {
     float mask = smoothstep(2.0, 5.0, diff);
 
     float cinematic = cinematicBlur * smoothstep(6.0, 9.5, dist - cinematicRefDist);
-    float near = (1.0 - smoothstep(nearSharp * 0.4, nearSharp, dist)) * nearBlur;
     // The focus and the cinematic background take turns: one fades out while the other comes in
-    return min(mask * blurAmount + cinematic + near, 1.0);
+    return min(mask * blurAmount + cinematic, 1.0);
 }
 
 float radiusOf(float blur) {
@@ -88,20 +87,6 @@ float guessedLight(vec3 color, float rawDepth) {
     return max(colored, white) * lightStrength;
 }
 
-// Samples go in rings that follow the outline of the shape, 6 more in each ring,
-// so they are evenly spread and the last ring draws a clean edge. A ring has six
-// sides: they are straight in the hexagon and bent into arcs in the circle.
-vec2 corner(int side) {
-    float angle = float(side) * PI / 3.0;
-    return vec2(cos(angle), sin(angle));
-}
-
-// A point of the outline, for a shape of radius 1
-vec2 outline(vec2 from, vec2 to, float along) {
-    vec2 point = mix(from, to, along);
-    return bokehShape == 0 ? normalize(point) : point * HEXAGON_SCALE;
-}
-
 vec4 gather(vec4 center, float blur) {
     vec2  texelSize = 1.0 / vec2(viewWidth, viewHeight);
     float radius    = radiusOf(blur);
@@ -115,7 +100,7 @@ vec4 gather(vec4 center, float blur) {
         for (int ring = 1; ring <= bokehRings; ring++)
         for (int i = 0; i < ring; i++) {
             float dist  = radius * float(ring) / float(bokehRings);
-            vec2  uv    = texCoord + outline(from, to, float(i) / float(ring)) * dist * texelSize;
+            vec2  uv    = texCoord + outline(from, to, float(i) / float(ring), bokehShape == 1) * dist * texelSize;
             float depth = texture(MainDepthSampler, uv).r;
             // Only what is blurred enough to reach this pixel: the focused subject leaves no halo
             float reach = clamp(radiusOf(blurAt(depth)) - dist + 1.0, 0.0, 1.0);
@@ -146,7 +131,7 @@ vec3 fill(vec4 center) {
         for (int ring = 1; ring <= FILL_RINGS; ring++)
         for (int i = 0; i < ring; i++) {
             float dist   = radius * float(ring) / float(FILL_RINGS);
-            vec2  uv     = texCoord + outline(from, to, float(i) / float(ring)) * dist * texelSize;
+            vec2  uv     = texCoord + outline(from, to, float(i) / float(ring), bokehShape == 1) * dist * texelSize;
             vec4  tap    = texture(DiffuseSampler, uv);
             float weight = clamp(radiusOf(tap.a) - dist, 0.0, 1.0);
             color += tap.rgb * weight;

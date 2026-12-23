@@ -68,7 +68,8 @@ public class DofShaderManager {
 
     // Desenfoque cercano — lo que está delante de lo enfocado. La distancia es
     // proporcional: enfocando a 4.5 bloques, lo nítido empieza a 2.8
-    private static final float NEAR_BLUR           = 0.5f;
+    private static final float NEAR_BLUR           = 0.667f;
+    private static final float MIN_FAR_BLUR        = 0.4f; // enfocando lejos, el fondo casi no se desenfocaba
     private static final float NEAR_SHARP_FRACTION = 0.625f;
     private static final float PLAYER_MARGIN       = 0.8f; // en 3ra persona el jugador queda nítido
 
@@ -116,9 +117,10 @@ public class DofShaderManager {
     private static float lightStrength = 0.0f;
     private static final float LIGHT_STRENGTH_SPEED = 0.03f;
 
-    // El Dual Kawase es el que más pasos usa: bajar, subir y juntar
+    // El Dual Kawase es el que más pasos usa: bajar, subir, juntar
+    // y los cuatro del desenfoque cercano
     private static final ManagedUniformBuffer[] passUBOs =
-            new ManagedUniformBuffer[6];
+            new ManagedUniformBuffer[10];
     static {
         for (int i = 0; i < passUBOs.length; i++)
             passUBOs[i] = new ManagedUniformBuffer(UBO_NAME, UBO_SIZE);
@@ -181,8 +183,8 @@ public class DofShaderManager {
             if (hasTarget) {
                 float baseBlur =
                         1.0f - (camToPlayer / smoothedEffectiveTrigger);
-                targetBlur = Math.min(1.0f,
-                        baseBlur / Math.max(zoomFactor, 0.1f));
+                targetBlur = withMinimum(config, Math.min(1.0f,
+                        baseBlur / Math.max(zoomFactor, 0.1f)));
             }
 
             applyBlurTransition(config, targetBlur, false, client, effectiveTrigger, cameraType);
@@ -265,8 +267,8 @@ public class DofShaderManager {
 
 // ── Caso 1: primera persona con zoom ──────────────────────────────
         if (closestHit <= smoothedEffectiveTrigger)
-            targetBlur =
-                    1.0f - (closestHit / smoothedEffectiveTrigger);
+            targetBlur = withMinimum(config,
+                    1.0f - (closestHit / smoothedEffectiveTrigger));
 
 // Interpolamos targetBlur directamente
         float blurLerpSpeed = 0.12f;
@@ -319,6 +321,13 @@ public class DofShaderManager {
         return (SPEED_SOLID_MIN
                 + proximity * (SPEED_SOLID_MAX - SPEED_SOLID_MIN))
                 * speedMult;
+    }
+
+    // Con el desenfoque cercano activado, el fondo no baja del mínimo: si no,
+    // al enfocar lejos lo de adelante sale borroso y lo de atrás casi nítido
+    private static float withMinimum(DofConfig config, float farBlur) {
+        return config.nearBlurMode == DofConfig.NearBlurMode.ON
+                ? Math.max(farBlur, MIN_FAR_BLUR) : farBlur;
     }
 
     private static void updateFocusDistance(DofConfig config, CameraType cameraType) {
@@ -604,9 +613,8 @@ public class DofShaderManager {
         PostChain chain = loadChain(client, currentEffect());
         if (chain == null) return;
 
-        if (DofConfigManager.getConfig().quality == DofConfig.DofQuality.PERFORMANCE)
-            KawaseTargets.fit(chain, client.getMainRenderTarget().width,
-                    client.getMainRenderTarget().height);
+        SmallTargets.fit(chain, client.getMainRenderTarget().width,
+                client.getMainRenderTarget().height);
 
         // Solo el Bokeh usa las luces
         int emissionMode = DofConfigManager.getConfig().quality == DofConfig.DofQuality.QUALITY
