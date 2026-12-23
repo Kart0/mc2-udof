@@ -41,7 +41,7 @@ import java.util.Set;
 public class DofShaderManager {
 
     private static final String UBO_NAME             = "DofParamsUniforms";
-    private static final int    UBO_SIZE             = 64; // 15 valores, redondeado a múltiplo de 16
+    private static final int    UBO_SIZE             = 64; // 16 valores de 4 bytes
     private static final float  DOF_TRIGGER_DISTANCE = 5.0f;
     private static final float  ANGLE_SCALE          = 0.5f;
     private static final float  NEAR_PLANE           = 0.05f; // el de GameRenderer.getProjectionMatrix
@@ -65,6 +65,12 @@ public class DofShaderManager {
     // Cinematic Background — blur base constante para el fondo en 3ra persona
     private static final float CINEMATIC_BASE_BLUR   = 0.5f; //INTENSIDAD DE CINEMATIC BACKGROUND, DEFAULT 0.35f
     private static final float CINEMATIC_LERP_SPEED  = 0.06f; // al salir de 3ra persona o apagar la opción
+
+    // Desenfoque cercano — lo que está delante de lo enfocado. La distancia es
+    // proporcional: enfocando a 4.5 bloques, lo nítido empieza a 2.8
+    private static final float NEAR_BLUR           = 0.5f;
+    private static final float NEAR_SHARP_FRACTION = 0.625f;
+    private static final float PLAYER_MARGIN       = 0.8f; // en 3ra persona el jugador queda nítido
 
     private static final Set<Identifier> EXCLUDED_BLOCKS = Set.of(
             Identifier.fromNamespaceAndPath("minecraft", "tall_grass"),
@@ -101,6 +107,10 @@ public class DofShaderManager {
     // Cinematic Background — estado
     private static float cinematicRefDistance = 999.0f;
     private static float smoothedCinematicBlur = 0.0f;
+
+    // Desenfoque cercano — estado
+    private static float smoothedNearBlur = 0.0f;
+    private static float nearSharpDistance = 1.0f;
 
     // Bokeh — cuánto resaltan las luces: 1 a oscuras, 0 a pleno sol
     private static float lightStrength = 0.0f;
@@ -318,11 +328,28 @@ public class DofShaderManager {
         // Sin nada que enfocar, el foco se queda donde estaba y el
         // desenfoque se desvanece solo
         if (hasTarget) {
-            boolean snap = cameraChanged || currentBlur < BLUR_INVISIBLE;
+            boolean snap = cameraChanged || (currentBlur < BLUR_INVISIBLE
+                    && smoothedNearBlur < BLUR_INVISIBLE);
             focusDistance = snap ? hitDistance
                     : pullFocus(focusDistance, hitDistance, config);
         }
 
+    }
+
+    private static void updateNearBlur(DofConfig config, float smoothSpeed,
+                                       CameraType cameraType) {
+        // En la vista frontal lo enfocado es siempre el jugador
+        boolean front = cameraType == CameraType.THIRD_PERSON_FRONT;
+        float target = config.nearBlurMode == DofConfig.NearBlurMode.ON
+                && (hasTarget || front) ? NEAR_BLUR : 0.0f;
+        smoothedNearBlur += (target - smoothedNearBlur) * smoothing(smoothSpeed);
+
+        float focus = front ? cinematicRefDistance : focusDistance;
+        nearSharpDistance = focus * NEAR_SHARP_FRACTION;
+        if (cameraType != CameraType.FIRST_PERSON)
+            nearSharpDistance = Math.min(nearSharpDistance,
+                    cinematicRefDistance - PLAYER_MARGIN);
+        nearSharpDistance = Math.max(nearSharpDistance, 0.05f);
     }
 
     // Avanza por proporción y no por metros: de 1 a 2 bloques se nota tanto como de 2 a 4
@@ -366,10 +393,13 @@ public class DofShaderManager {
                 (targetCinematic - smoothedCinematicBlur)
                         * smoothing(cinematicEligible ? smoothSpeed : CINEMATIC_LERP_SPEED);
 
+        updateNearBlur(config, smoothSpeed, cameraType);
+
         // Ya no podemos salir temprano solo mirando currentBlur — el blur
         // cinematográfico de fondo debe seguir renderizándose aunque no
         // haya ningún objetivo enfocado.
-        if (currentBlur < BLUR_INVISIBLE && smoothedCinematicBlur < BLUR_INVISIBLE) return;
+        if (currentBlur < BLUR_INVISIBLE && smoothedCinematicBlur < BLUR_INVISIBLE
+                && smoothedNearBlur < BLUR_INVISIBLE) return;
 
         float viewW = client.getMainRenderTarget().width;
         float viewH = client.getMainRenderTarget().height;
@@ -622,7 +652,8 @@ public class DofShaderManager {
                 default      -> config.gaussianSamples; // Dual Kawase no lo usa
             });
             b.putFloat(config.blurIntensity);
-            b.putFloat(config.nearBlurMode == DofConfig.NearBlurMode.ON ? 1.0f : 0.0f);
+            b.putFloat(smoothedNearBlur);
+            b.putFloat(nearSharpDistance);
             b.putInt(config.bokehShape.ordinal());
             b.putFloat(lightStrength);
             b.putInt(emissionMode);
@@ -667,6 +698,7 @@ public class DofShaderManager {
         smoothedEffectiveTrigger = DOF_TRIGGER_DISTANCE;
         cinematicRefDistance = 999.0f;
         smoothedCinematicBlur = 0.0f;
+        smoothedNearBlur = 0.0f;
         focusDistance = 999.0f;
         hasTarget = false;
         lastCameraType = null;

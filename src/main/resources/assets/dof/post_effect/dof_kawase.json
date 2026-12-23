@@ -36,7 +36,8 @@
           { "name": "farPlane", "type": "float", "value": 256.0 },
           { "name": "samples", "type": "int", "value": 32 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
-          { "name": "nearBlur", "type": "float", "value": 0.0 }
+          { "name": "nearBlur", "type": "float", "value": 0.0 },
+          { "name": "nearSharp", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -64,7 +65,8 @@
           { "name": "farPlane", "type": "float", "value": 256.0 },
           { "name": "samples", "type": "int", "value": 32 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
-          { "name": "nearBlur", "type": "float", "value": 0.0 }
+          { "name": "nearBlur", "type": "float", "value": 0.0 },
+          { "name": "nearSharp", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -92,7 +94,8 @@
           { "name": "farPlane", "type": "float", "value": 256.0 },
           { "name": "samples", "type": "int", "value": 32 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
-          { "name": "nearBlur", "type": "float", "value": 0.0 }
+          { "name": "nearBlur", "type": "float", "value": 0.0 },
+          { "name": "nearSharp", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -125,7 +128,8 @@
           { "name": "farPlane", "type": "float", "value": 256.0 },
           { "name": "samples", "type": "int", "value": 32 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
-          { "name": "nearBlur", "type": "float", "value": 0.0 }
+          { "name": "nearBlur", "type": "float", "value": 0.0 },
+          { "name": "nearSharp", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -153,7 +157,8 @@
           { "name": "farPlane", "type": "float", "value": 256.0 },
           { "name": "samples", "type": "int", "value": 32 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
-          { "name": "nearBlur", "type": "float", "value": 0.0 }
+          { "name": "nearBlur", "type": "float", "value": 0.0 },
+          { "name": "nearSharp", "type": "float", "value": 1.0 }
         ]
       }
     },
@@ -195,7 +200,8 @@
           { "name": "farPlane", "type": "float", "value": 256.0 },
           { "name": "samples", "type": "int", "value": 32 },
           { "name": "blurIntensity", "type": "float", "value": 1.0 },
-          { "name": "nearBlur", "type": "float", "value": 0.0 }
+          { "name": "nearBlur", "type": "float", "value": 0.0 },
+          { "name": "nearSharp", "type": "float", "value": 1.0 }
         ]
       }
     },

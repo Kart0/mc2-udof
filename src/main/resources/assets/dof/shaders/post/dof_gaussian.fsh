@@ -16,6 +16,7 @@ layout(std140) uniform DofParamsUniforms {
     int   gaussianSamples;
     float blurIntensity;
     float nearBlur;
+    float nearSharp;
 };
 
 in  vec2 texCoord;
@@ -56,7 +57,6 @@ void main() {
 
     // Nítido hasta 2 bloques de lo enfocado, desenfoque completo desde 5
     float blurMask = smoothstep(2.0, 5.0, diff);
-    if (nearBlur > 0.5) blurMask = max(blurMask, smoothstep(2.0, 5.0, -diff));
 
     float normalBlur = blurMask * blurAmount;
 
@@ -71,7 +71,10 @@ void main() {
         }
     }
 
-    float finalBlur = min(normalBlur + cinematicContribution, 1.0); // uno se apaga mientras entra el otro
+    // Lo cercano: nítido desde nearSharp y desenfocado del todo al 40% de esa distancia
+    float nearContribution = (1.0 - smoothstep(nearSharp * 0.4, nearSharp, pixelDist)) * nearBlur;
+
+    float finalBlur = min(normalBlur + cinematicContribution + nearContribution, 1.0); // uno se apaga mientras entra el otro
 
     if (finalBlur < 0.001) {
         fragColor = texture(DiffuseSampler, texCoord);

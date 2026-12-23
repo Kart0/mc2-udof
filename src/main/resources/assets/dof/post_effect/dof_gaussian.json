@@ -80,6 +80,11 @@
             "name": "nearBlur",
             "type": "float",
             "value": 0.0
+          },
+          {
+            "name": "nearSharp",
+            "type": "float",
+            "value": 1.0
           }
         ]
       }
@@ -160,6 +165,11 @@
             "name": "nearBlur",
             "type": "float",
             "value": 0.0
+          },
+          {
+            "name": "nearSharp",
+            "type": "float",
+            "value": 1.0
           }
         ]
       }
