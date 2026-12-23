@@ -9,6 +9,9 @@ import org.slf4j.LoggerFactory;
 //? fabric {
 import net.karto.mc2.dof.platform.fabric.FabricPlatform;
 //?}
+//? neoforge {
+/*import net.karto.mc2.dof.platform.neoforge.NeoforgePlatform;
+*///?}
 
 /**
  * Shared entry point. Everything that needs a loader's own API lives in {@code platform/<loader>}.
@@ -35,6 +38,9 @@ public class DepthOfFieldMod {
 		//? fabric {
 		return new FabricPlatform();
 		//?}
+		//? neoforge {
+		/*return new NeoforgePlatform();
+		*///?}
 	}
 
 	public static Identifier id(String path) {

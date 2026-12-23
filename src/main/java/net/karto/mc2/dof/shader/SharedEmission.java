@@ -17,6 +17,9 @@ import java.util.function.Supplier;
  * What glows in this frame, drawn by MC2 - Vanilla Atmosphere when it is installed: with it the
  * bokeh knows the real lights instead of guessing them by brightness.
  *
+ * <p>Vanilla Atmosphere is only on Fabric for now. On NeoForge it would only have to send the same
+ * object under the same key: see NeoforgePlatform.receiveSharedObjects.
+ *
  * <p>Vanilla Atmosphere (its class EmissionShare) offers a {@code Supplier<GpuTextureView[]>}.
  * It gives null when there is nothing to look at (its bloom is off, or a shader pack is in
  * use), else [0] entities, items, particles and translucent terrain at full size, and [1] the
