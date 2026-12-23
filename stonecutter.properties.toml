@@ -35,6 +35,8 @@ url = "https://github.com/ghost"
 # deps.fabric-loader is the minimum players need: keep it as low as it works.
 [fabric]
 deps.fabric-loader = "0.19.2"
+# The loader of the test game. Other mods in it may ask for a newer one.
+deps.fabric-loader-dev = "0.19.5"
 
 [fabric."1.21.11"]
 deps.minecraft = "1.21.11"

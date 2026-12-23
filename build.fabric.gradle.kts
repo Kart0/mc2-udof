@@ -58,7 +58,7 @@ repositories {
 
 configurations.all {
 	resolutionStrategy {
-		force("net.fabricmc:fabric-loader:${prop("deps.fabric-loader")}")
+		force("net.fabricmc:fabric-loader:${prop("deps.fabric-loader-dev")}")
 	}
 }
 
@@ -71,7 +71,7 @@ dependencies {
 				parchment("org.parchmentmc.data:parchment-${prop("deps.parchment")}@zip")
 		})
 	}
-	modImplementation("net.fabricmc:fabric-loader:${prop("deps.fabric-loader")}")
+	modImplementation("net.fabricmc:fabric-loader:${prop("deps.fabric-loader-dev")}")
 	// implementation(libs.moulberry.mixinconstraints)
 	// include(libs.moulberry.mixinconstraints)
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric-api")}")
