@@ -40,8 +40,8 @@
   "config.mc2_dof.near_blur":     "Near Blur",
   "config.mc2_dof.near_blur.off": "Off",
   "config.mc2_dof.near_blur.world": "World",
-  "config.mc2_dof.near_blur.world_and_hand": "World & Hand",
-  "config.mc2_dof.near_blur_tooltip": "Blurs what is closer than your focus. Maps and the spyglass stay sharp in your hand.",
+  "config.mc2_dof.near_blur.world_and_player": "World & Player",
+  "config.mc2_dof.near_blur_tooltip": "Blurs what is closer than your focus.\nPlayer: your hand, or your character in third person back view.\nMaps and the spyglass stay sharp in your hand.",
   "config.mc2_dof.cinematic_background": "Cinematic Background",
   "config.mc2_dof.cinematic_background_tooltip": "Applies in Third Person Back/Front only"
 }

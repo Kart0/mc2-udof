@@ -94,8 +94,8 @@ public class DofConfigScreen extends Screen {
                                             "config.mc2_dof.near_blur.off");
                                     case WORLD -> Component.translatable(
                                             "config.mc2_dof.near_blur.world");
-                                    case WORLD_AND_HAND -> Component.translatable(
-                                            "config.mc2_dof.near_blur.world_and_hand");
+                                    case WORLD_AND_PLAYER -> Component.translatable(
+                                            "config.mc2_dof.near_blur.world_and_player");
                                 },
                                 () -> config.nearBlurMode
                         ).withValues(DofConfig.NearBlurMode.values())

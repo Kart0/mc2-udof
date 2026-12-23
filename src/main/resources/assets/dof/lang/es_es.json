@@ -40,8 +40,8 @@
   "config.mc2_dof.near_blur": "Desenfoque cercano",
   "config.mc2_dof.near_blur.off": "Desactivado",
   "config.mc2_dof.near_blur.world": "Entorno",
-  "config.mc2_dof.near_blur.world_and_hand": "Entorno y mano",
-  "config.mc2_dof.near_blur_tooltip": "Desenfoca lo que está más cerca que lo enfocado. En la mano, los mapas y el catalejo quedan nítidos.",
+  "config.mc2_dof.near_blur.world_and_player": "Entorno y jugador",
+  "config.mc2_dof.near_blur_tooltip": "Desenfoca lo que está más cerca que lo enfocado.\nJugador: tu mano, o tu personaje en tercera persona trasera.\nLos mapas y el catalejo quedan nítidos en la mano.",
   "config.mc2_dof.cinematic_background": "Fondo Cinematográfico",
   "config.mc2_dof.cinematic_background_tooltip": "Solo se aplica en Tercera Persona Trasera/Frontal"
 }

@@ -75,7 +75,10 @@ public class DofShaderManager {
     private static final float NEAR_BLUR           = 0.667f;
     private static final float MIN_FAR_BLUR        = 0.4f; // enfocando lejos, el fondo casi no se desenfocaba
     private static final float NEAR_SHARP_FRACTION = 0.625f;
-    private static final float PLAYER_MARGIN       = 0.8f; // en 3ra persona el jugador queda nítido
+    private static final float PLAYER_MARGIN       = 0.8f; // en 3ra persona el jugador queda nítido...
+    // ...salvo en la trasera con "World & Player". Lo nítido empieza más cerca del foco:
+    // con la proporción normal, a 5 bloques o menos el jugador casi no se desenfocaría
+    private static final float PLAYER_SHARP_FRACTION = 0.8f;
 
     // La mano — tiene su propia pasada, porque el juego la dibuja después del mundo
     private static final float HAND_SHARE    = 0.75f; // de NEAR_BLUR: queda en 50%, para reconocer lo que llevas
@@ -406,13 +409,15 @@ public class DofShaderManager {
                 * smoothing(enabled ? smoothSpeed : SPEED_FADEOUT);
 
         float focus = front ? cinematicRefDistance : focusDistance;
-        nearSharpDistance = focus * NEAR_SHARP_FRACTION;
-        if (cameraType != CameraType.FIRST_PERSON)
+        boolean blurPlayer = cameraType == CameraType.THIRD_PERSON_BACK
+                && config.nearBlurMode == DofConfig.NearBlurMode.WORLD_AND_PLAYER;
+        nearSharpDistance = focus * (blurPlayer ? PLAYER_SHARP_FRACTION : NEAR_SHARP_FRACTION);
+        if (cameraType != CameraType.FIRST_PERSON && !blurPlayer)
             nearSharpDistance = Math.min(nearSharpDistance,
                     cinematicRefDistance - PLAYER_MARGIN);
         nearSharpDistance = Math.max(nearSharpDistance, 0.05f);
 
-        boolean blurHand = config.nearBlurMode == DofConfig.NearBlurMode.WORLD_AND_HAND
+        boolean blurHand = config.nearBlurMode == DofConfig.NearBlurMode.WORLD_AND_PLAYER
                 && !isHoldingSomethingToRead();
         smoothedHandShare += ((blurHand ? HAND_SHARE : 0.0f) - smoothedHandShare)
                 * smoothing(SPEED_FADEOUT);

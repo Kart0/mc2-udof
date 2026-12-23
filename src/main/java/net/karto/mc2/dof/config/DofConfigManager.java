@@ -80,8 +80,12 @@ public class DofConfigManager {
 	}
 
 	private static DofConfig.NearBlurMode nearBlurMode(String name) {
-		// It used to be only on or off, and on never included the hand.
-		return name.equals("ON") ? DofConfig.NearBlurMode.WORLD : DofConfig.NearBlurMode.valueOf(name);
+		return switch (name) {
+			// It used to be only on or off, and on never included the player.
+			case "ON" -> DofConfig.NearBlurMode.WORLD;
+			case "WORLD_AND_HAND" -> DofConfig.NearBlurMode.WORLD_AND_PLAYER;
+			default -> DofConfig.NearBlurMode.valueOf(name);
+		};
 	}
 
 	private static boolean bool(JsonElement value) {
