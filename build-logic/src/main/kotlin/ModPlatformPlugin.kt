@@ -152,6 +152,7 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 		val excluded = ctx.loader.excludedResources
 		val namesRefmap = ctx.loader is Loader.Forge
 		val packageWithRefmap = "\"refmap\": \"${ctx.modId}.mixins.refmap.json\", \"package\":"
+		val newShaderLanguage = ctx.stonecutter.current.parsed >= "26.3"
 		tasks.named<ProcessResources>("processResources") {
 			dependsOn(tasks.named("stonecutterGenerate"), "kspKotlin")
 			filesMatching("*.mixins.json") {
@@ -159,6 +160,18 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 				// Forge plays with other names than the ones we compile against, and a mixin config only finds them
 				// through the refmap it names.
 				if (namesRefmap) filter { line -> line.replace("\"package\":", packageWithRefmap) }
+			}
+			// From 26.3 the game has another way to include files and wants a location on every input and output. Our
+			// shaders only have one of each.
+			if (newShaderLanguage) filesMatching("assets/*/shaders/**") {
+				filter { line ->
+					when {
+						line.startsWith("#version") -> "$line\n#extension GL_ARB_separate_shader_objects : require"
+						line.startsWith("#moj_import") -> line.replace("#moj_import", "#include")
+						line.startsWith("in ") || line.startsWith("out ") -> "layout(location = 0) $line"
+						else -> line
+					}
+				}
 			}
 			exclude(excluded)
 		}

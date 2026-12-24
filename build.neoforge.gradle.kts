@@ -14,6 +14,13 @@ stonecutter {
 		replace("cam.getLeftVector()", "cam.leftVector()")
 		replace("cam.getUpVector()", "cam.upVector()")
 	}
+	replacements.string(current.parsed >= "26.3") {
+		replace("com.mojang.blaze3d.buffers", "com.mojang.renderpearl.api.buffers")
+		replace("com.mojang.blaze3d.textures", "com.mojang.renderpearl.api.textures")
+		replace("ShaderManager.CompilationCache", "ShaderManager.PostChainCache")
+		replace("getCompilationCache", "getPostChains")
+		replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
+	}
 	replacements.string(current.parsed >= "26.2") {
 		replace("client.screen", "client.gui.screen()")
 		replace("client.setScreen(", "client.gui.setScreen(")

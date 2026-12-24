@@ -14,6 +14,13 @@ stonecutter {
 		replace("cam.getLeftVector()", "cam.leftVector()")
 		replace("cam.getUpVector()", "cam.upVector()")
 	}
+	replacements.string(current.parsed >= "26.3") {
+		replace("com.mojang.blaze3d.buffers", "com.mojang.renderpearl.api.buffers")
+		replace("com.mojang.blaze3d.textures", "com.mojang.renderpearl.api.textures")
+		replace("ShaderManager.CompilationCache", "ShaderManager.PostChainCache")
+		replace("getCompilationCache", "getPostChains")
+		replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
+	}
 	replacements.string(current.parsed >= "26.2") {
 		replace("client.screen", "client.gui.screen()")
 		replace("client.setScreen(", "client.gui.setScreen(")
@@ -74,6 +81,10 @@ loom {
 		runDirectory.set(layout.projectDirectory.dir("run"))
 		programArguments.add("--username=Dev")
 		jvmArguments.addAll(devJvmArgs)
+		// From 26.3 the game compiles its shaders with native code that needs a bigger stack: without this, which
+		// Mojang's launcher passes and Loom does not, it can close while loading without a crash report.
+		if (sc.current.parsed >= "26.3")
+			jvmArguments.addAll("-XX:StackShadowPages=32", "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED")
 		displayName.set("Fabric Client")
 	}
 	runs.named("server") {

@@ -16,7 +16,11 @@ public class MixinGameRenderer {
 
     // The hand is drawn after the level, over a cleared depth buffer: right after it, whatever
     // has depth is the hand. This call is skipped in third person, with F1 and in spectator.
-    //? >=26.2 {
+    //? >=26.3 {
+    /*// Nothing else can be drawn until the render pass of the hand is closed: this call comes right after
+    @Inject(method = "renderItemInHand", at = @At(value = "INVOKE",
+            target = "Lorg/joml/Matrix4fStack;popMatrix()Lorg/joml/Matrix4fStack;"))
+    *///?} elif >=26.2 {
     /*// The hand itself only queues there: it is this call that draws it
     @Inject(method = "renderItemInHand", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;renderAllFeatures(Lnet/minecraft/client/renderer/SubmitNodeStorage;)V"))

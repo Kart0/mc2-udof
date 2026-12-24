@@ -1,5 +1,8 @@
 package net.karto.mc2.dof.mixin;
 
+//? >=26.3 {
+/*import com.mojang.blaze3d.pipeline.RenderTarget;
+*///?}
 //? >=1.21.11 {
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 //?}
@@ -22,6 +25,9 @@ public interface GameRendererAccessor {
     //? >=1.21.11 {
     @Accessor CrossFrameResourcePool getResourcePool();
     //?}
+    //? >=26.3 {
+    /*@Accessor("hud3DTarget") RenderTarget getHandTarget();
+    *///?}
     //? >=1.21.11 && <26.1 {
     @Invoker("getFov") float invokeFov(Camera camera, float partialTicks, boolean useFovSetting);
     //?}

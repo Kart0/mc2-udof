@@ -45,12 +45,27 @@ final class EffectRunner {
     /** @param sharedLights whether the effect uses the lights of Vanilla Atmosphere, when it is installed */
     static void run(Identifier effect, EffectValues values, boolean sharedLights) {
         Minecraft client = Minecraft.getInstance();
+        RenderTarget main = client.getMainRenderTarget();
+        draw(client, effect, values, main, sharedLights ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS);
+    }
+
+    /** Right after the game draws the hand, when the only depth there is the hand's. */
+    static void runOnHand(Identifier effect, EffectValues values) {
+        Minecraft client = Minecraft.getInstance();
+        RenderTarget main = client.getMainRenderTarget();
+        //? >=26.3 {
+        /*// With a post effect of the game active, the depth of the hand goes apart and the main one keeps the world's
+        if (!client.gameRenderer.getAppliedPostEffects().isEmpty())
+            main = HandTarget.of(main, ((GameRendererAccessor) client.gameRenderer).getHandTarget());
+        *///?}
+        draw(client, effect, values, main, SharedEmission.NO_LIGHTS);
+    }
+
+    private static void draw(Minecraft client, Identifier effect, EffectValues values, RenderTarget main, int emissionMode) {
         PostChain chain = loadChain(client, effect);
         if (chain == null) return;
 
-        RenderTarget main = client.getMainRenderTarget();
         SmallTargets.fit(chain, main.width, main.height);
-        int emissionMode = sharedLights ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS;
         //? >=26.2 {
         /*DepthRange depth = DepthRange.of(client.gameRenderer.getGameRenderState()
                 .levelRenderState.cameraRenderState.projectionMatrix,
@@ -159,6 +174,10 @@ final class EffectRunner {
         RenderTarget main = client.getMainRenderTarget();
         effect.draw(main, TARGETS, values, DepthRange.of(client.gameRenderer.getProjectionMatrix(70), false),
                 sharedLights ? LIGHTS_BY_BRIGHTNESS : NO_LIGHTS);
+    }
+
+    static void runOnHand(ResourceLocation id, EffectValues values) {
+        run(id, values, false);
     }
 
     static void reset() {

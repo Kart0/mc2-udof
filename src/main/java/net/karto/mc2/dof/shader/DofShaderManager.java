@@ -720,7 +720,7 @@ public class DofShaderManager {
 
         Identifier effect = config.quality == DofConfig.DofQuality.QUALITY
                 ? DOF_HAND_BOKEH_ID : DOF_HAND_ID;
-        EffectRunner.run(effect, effectValues(config).withNear(blur, HAND_SHARP), false);
+        EffectRunner.runOnHand(effect, effectValues(config).withNear(blur, HAND_SHARP));
     }
 
     // ── Valores para los shaders ──────────────────────────────────────────
