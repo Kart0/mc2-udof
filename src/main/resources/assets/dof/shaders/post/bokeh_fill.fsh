@@ -12,23 +12,28 @@ out vec4 fragColor;
 
 const float RADIUS = 21.0; // same as bokeh.fsh
 
+float largest;
+
+vec4 pointAt(vec2 offset, float dist) {
+    vec4 tap = textureLod(DiffuseSampler, texCoord + offset / vec2(viewWidth, viewHeight), 0.0);
+    return vec4(tap.rgb, 1.0) * clamp(tap.a * largest - dist, 0.0, 1.0);
+}
+
 void main() {
-    vec4 center = texture(DiffuseSampler, texCoord);
+    vec4 center = textureLod(DiffuseSampler, texCoord, 0.0);
     fragColor = vec4(0.0);
     if (center.a < 0.002) return;
 
-    float largest = RADIUS * blurIntensity * (viewHeight / 1080.0);
-    float radius  = 0.6 * center.a * largest / float(samples);
-    vec4  sum     = vec4(center.rgb, 1.0);
-    vec2  from    = vec2(1.0, 0.0);
-    for (int side = 0; side < 6; side++) {
-        vec2 to = nextCorner(from);
-        for (int i = 0; i < 3; i++) { // one halfway and two at the edge
-            vec2 offset = i == 0 ? from * 0.5 : outline(from, to, float(i - 1) * 0.5, bokehShape == 1);
-            vec4 tap    = texture(DiffuseSampler, texCoord + offset * radius / vec2(viewWidth, viewHeight));
-            sum += vec4(tap.rgb, 1.0) * clamp(tap.a * largest - length(offset) * radius, 0.0, 1.0);
+    largest = RADIUS * blurIntensity * (viewHeight / 1080.0);
+    float radius = 0.6 * center.a * largest / float(ringsFor(strongestBlur() * largest));
+    vec4  sum    = vec4(center.rgb, 1.0);
+    for (int i = 0; i < 3; i++) { // one halfway and two at the edge
+        vec2  offset = (i == 0 ? vec2(0.5, 0.0) : outline(float(i - 1) * 0.5, bokehShape == 1)) * radius;
+        float dist   = length(offset);
+        for (int turn = 0; turn < 3; turn++) {
+            sum += pointAt(offset, dist) + pointAt(-offset, dist);
+            offset = turned(offset);
         }
-        from = to;
     }
     fragColor = vec4(sum.rgb / sum.a, 1.0);
 }

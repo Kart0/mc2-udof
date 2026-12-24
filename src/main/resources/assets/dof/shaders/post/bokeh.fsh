@@ -19,36 +19,38 @@ float sceneWeight(float fromCenter) {
     return exp(-SCENE_FALLOFF * fromCenter * fromCenter) * SCENE_FALLOFF / (1.0 - exp(-SCENE_FALLOFF));
 }
 
-float withLight(float scene, vec2 uv) {
-    if (lightStrength <= 0.0 && emissionMode <= 0) return scene; // in daylight there are none
-    return scene + LIGHT_BOOST * texture(LightsSampler, uv).r;
+float lights, largest;
+
+vec4 pointAt(vec2 offset, float dist, float scene) {
+    vec2  uv  = texCoord + offset / vec2(viewWidth, viewHeight);
+    vec4  tap = textureLod(DiffuseSampler, uv, 0.0);
+    // Something less blurred does not reach this pixel, and something sharp never does
+    float reach = tap.a < 0.002 ? 0.0 : clamp(tap.a * largest - dist + 1.0, 0.0, 1.0);
+    if (lights > 0.0) scene += lights * textureLod(LightsSampler, uv, 0.0).r;
+    return vec4(tap.rgb, 1.0) * reach * scene;
 }
 
 void main() {
-    vec4 center = texture(DiffuseSampler, texCoord);
+    vec4 center = textureLod(DiffuseSampler, texCoord, 0.0);
     fragColor = center;
     if (center.a < 0.002) return;
 
-    float largest = RADIUS * blurIntensity * (viewHeight / 1080.0);
-    float radius  = center.a * largest;
-    vec4  sum     = vec4(center.rgb, 1.0) * withLight(sceneWeight(0.0), texCoord);
-    vec2  from    = vec2(1.0, 0.0);
-    for (int side = 0; side < 6; side++) {
-        vec2 to = nextCorner(from);
-        for (int ring = 1; ring <= samples; ring++) {
-            float fromCenter = float(ring) / float(samples);
-            float dist       = fromCenter * radius;
-            float scene      = sceneWeight(fromCenter);
-            for (int i = 0; i < ring; i++) {
-                vec2  uv  = texCoord + outline(from, to, float(i) / float(ring), bokehShape == 1)
-                        * dist / vec2(viewWidth, viewHeight);
-                vec4  tap = texture(DiffuseSampler, uv);
-                // Something less blurred does not reach this pixel, and something sharp never does
-                float reach = tap.a < 0.002 ? 0.0 : clamp(tap.a * largest - dist + 1.0, 0.0, 1.0);
-                if (reach > 0.0) sum += vec4(tap.rgb, 1.0) * reach * withLight(scene, uv);
+    lights  = lightStrength > 0.0 || emissionMode > 0 ? LIGHT_BOOST : 0.0; // in daylight there are none
+    largest = RADIUS * blurIntensity * (viewHeight / 1080.0);
+    float radius = center.a * largest;
+    int   rings  = ringsFor(strongestBlur() * largest);
+    vec4  sum    = vec4(center.rgb, 1.0) * (sceneWeight(0.0) + lights * textureLod(LightsSampler, texCoord, 0.0).r);
+    for (int ring = 1; ring <= rings; ring++) {
+        float fromCenter = float(ring) / float(rings);
+        float dist       = fromCenter * radius;
+        float scene      = sceneWeight(fromCenter);
+        for (int i = 0; i < ring; i++) {
+            vec2 offset = outline(float(i) / float(ring), bokehShape == 1) * dist;
+            for (int turn = 0; turn < 3; turn++) {
+                sum += pointAt(offset, dist, scene) + pointAt(-offset, dist, scene);
+                offset = turned(offset);
             }
         }
-        from = to;
     }
     fragColor.rgb = sum.rgb / sum.a;
 }

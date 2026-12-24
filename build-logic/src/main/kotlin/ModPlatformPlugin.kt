@@ -164,8 +164,8 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 				// through the refmap it names.
 				if (namesRefmap) filter { line -> line.replace("\"package\":", packageWithRefmap) }
 			}
-			// From 26.3 the game has another way to include files and wants a location on every input and output. Our
-			// shaders only have one of each.
+			// From 26.3 the game has another way to include files and wants a location on every input and output. The
+			// shaders with several outputs already have them: the rest have one of each.
 			if (newShaderLanguage) filesMatching("assets/*/shaders/**") {
 				filter { line ->
 					when {

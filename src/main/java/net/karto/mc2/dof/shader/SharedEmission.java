@@ -2,17 +2,11 @@ package net.karto.mc2.dof.shader;
 
 //? >=1.21.11 {
 
-import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.karto.mc2.dof.DepthOfFieldMod;
-import net.minecraft.client.renderer.PostPass;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.Map;
 import java.util.function.Supplier;
 
 /**
@@ -71,8 +65,7 @@ final class SharedEmission {
         return view != null && !view.isClosed();
     }
 
-    //? >=26.2 && <26.3 {
-    /*// The placeholder is not read by the shader while there is no texture
+    // The placeholder is not read by the shader while there is no texture
     static GpuTextureView emissionOr(GpuTextureView placeholder) {
         return usable(emission) ? emission : placeholder;
     }
@@ -80,44 +73,20 @@ final class SharedEmission {
     static GpuTextureView terrainOr(GpuTextureView placeholder) {
         return usable(terrain) ? terrain : placeholder;
     }
-    *///?} else {
-    /** Swaps the placeholder inputs of the effect for the shared textures. Safe to call every frame. */
-    static void attach(List<PostPass.Input> inputs) {
-        inputs.replaceAll(input -> switch (input.samplerName()) {
-            case "Emission", "TerrainEmission" -> input instanceof Input ? input : new Input(input);
-            default -> input;
-        });
-    }
-
-    /** Falls back to the placeholder, which the shader does not read, while there is no texture. */
-    private record Input(PostPass.Input placeholder) implements PostPass.Input {
-
-        @Override
-        public void addToPass(FramePass pass, Map<Identifier, ResourceHandle<RenderTarget>> targets) {
-            placeholder.addToPass(pass, targets);
-        }
-
-        @Override
-        public void cleanup(Map<Identifier, ResourceHandle<RenderTarget>> targets) {
-            placeholder.cleanup(targets);
-        }
-
-        @Override
-        public GpuTextureView texture(Map<Identifier, ResourceHandle<RenderTarget>> targets) {
-            GpuTextureView view = samplerName().equals("Emission") ? emission : terrain;
-            return view != null ? view : placeholder.texture(targets);
-        }
-
-        @Override
-        public String samplerName() {
-            return placeholder.samplerName();
-        }
-
-        @Override
-        public boolean bilinear() {
-            return placeholder.bilinear();
-        }
-    }
-    //?}
 }
-//?}
+//?} else {
+/*import com.mojang.blaze3d.pipeline.RenderTarget;
+
+/^* MC2 - Vanilla Atmosphere is not on these versions: the lights are found by brightness. ^/
+final class SharedEmission {
+
+    static final int NO_LIGHTS = -1;
+
+    private SharedEmission() {
+    }
+
+    static int update(RenderTarget mainTarget) {
+        return 0;
+    }
+}
+*///?}

@@ -21,7 +21,7 @@ record EffectValues(
         float focusMargin,
         float handNear
 ) {
-    /** 19 values of 4 bytes, in blocks of 16. */
+    /** 18 values of 4 bytes, in blocks of 16. */
     static final int SIZE = 80;
 
     /** For the hand's own effect, where everything with depth is the hand. */
@@ -31,7 +31,7 @@ record EffectValues(
     }
 
     /** In the order of DofParamsUniforms, in the shaders. */
-    void write(ByteBuffer buffer, int viewWidth, int viewHeight, int passIndex, DepthRange depth, int emissionMode) {
+    void write(ByteBuffer buffer, int viewWidth, int viewHeight, DepthRange depth, int emissionMode) {
         buffer.order(ByteOrder.nativeOrder())
                 .putFloat(viewWidth)
                 .putFloat(viewHeight)
@@ -39,7 +39,6 @@ record EffectValues(
                 .putFloat(farBlur)
                 .putFloat(cinematicBlur)
                 .putFloat(cinematicRefDistance)
-                .putInt(passIndex)
                 .putFloat(depth.scale())
                 .putFloat(depth.offset())
                 .putInt(samples)

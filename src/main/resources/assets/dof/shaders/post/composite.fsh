@@ -50,8 +50,11 @@ void main() {
     fragColor = farLayer(blurAt(depth));
 #ifdef NEAR
     // Under a near thing goes what is behind it, or its sharp image would show through its soft edge
-    vec4 behind = texture(BehindSampler, texCoord);
-    if (behind.a > 0.004) fragColor = mix(fragColor, behind / behind.a, nearPresence(nearAt(depth)));
+    float presence = nearPresence(nearAt(depth));
+    if (presence > 0.0) {
+        vec4 behind = textureLod(BehindSampler, texCoord, 0.0);
+        if (behind.a > 0.004) fragColor = mix(fragColor, behind / behind.a, presence);
+    }
     vec4 near = texture(NearSampler, texCoord);
     fragColor = fragColor * (1.0 - near.a) + near;
 #endif

@@ -5,7 +5,6 @@ layout(std140) uniform DofParamsUniforms {
     float blurAmount;
     float cinematicBlur;
     float cinematicRefDist;
-    int   passIndex;
     float depthScale;    // turn the depth into blocks, see linearDepth
     float depthOffset;
     int   samples;

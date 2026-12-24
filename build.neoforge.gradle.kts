@@ -22,8 +22,6 @@ stonecutter {
 	replacements.string(current.parsed >= "26.3") {
 		replace("com.mojang.blaze3d.buffers", "com.mojang.renderpearl.api.buffers")
 		replace("com.mojang.blaze3d.textures", "com.mojang.renderpearl.api.textures")
-		replace("ShaderManager.CompilationCache", "ShaderManager.PostChainCache")
-		replace("getCompilationCache", "getPostChains")
 		replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
 	}
 	replacements.string(current.parsed >= "26.2") {
