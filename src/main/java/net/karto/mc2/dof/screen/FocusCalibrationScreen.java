@@ -56,10 +56,10 @@ public class FocusCalibrationScreen extends Screen {
                     DofShaderManager.RECT_HALF_W = DEFAULT_WIDTH;
                     DofShaderManager.RECT_HALF_H = DEFAULT_HEIGHT;
                     hasChanges = false;
-                    resetButton.visible = false;
+                    Widgets.show(resetButton, false);
                 }
         ).bounds(8, 8, 20, 20).build();
-        resetButton.visible = hasChanges;
+        Widgets.show(resetButton, hasChanges);
         this.addRenderableWidget(resetButton);
 
         // ── Focus mode toggle — esquina inferior derecha ──────────────────
@@ -124,15 +124,23 @@ public class FocusCalibrationScreen extends Screen {
 
     //? >=1.20.2 {
     @Override
+    //? >=26.4 {
+    /*public void extractBackground(GuiGraphicsExtractor graphics) {
+    *///?} else {
     public void renderBackground(GuiGraphics graphics, int mouseX,
                                  int mouseY, float partialTick) {
+    //?}
         // Sin fondo — mundo visible. Antes de 1.20.2 solo hay fondo si la pantalla lo pide
     }
     //?}
 
     @Override
+    //? >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics) {
+    *///?} else {
     public void render(GuiGraphics graphics, int mouseX,
                        int mouseY, float partialTick) {
+    //?}
 
         // Sliders solo visibles en modo área
         if (!config.cursorFocus) {
@@ -180,7 +188,11 @@ public class FocusCalibrationScreen extends Screen {
         // Rectángulo o punto focal
         renderFocusRect(graphics);
 
+        //? >=26.4 {
+        /*super.extractRenderState(graphics);
+        *///?} else {
         super.render(graphics, mouseX, mouseY, partialTick);
+        //?}
     }
 
     private void renderFocusRect(GuiGraphics graphics) {
@@ -221,7 +233,7 @@ public class FocusCalibrationScreen extends Screen {
     private void markChanged() {
         hasChanges = Math.abs(config.focusWidth - DEFAULT_WIDTH) > 0.001f
                 || Math.abs(config.focusHeight - DEFAULT_HEIGHT) > 0.001f;
-        if (resetButton != null) resetButton.visible = hasChanges;
+        if (resetButton != null) Widgets.show(resetButton, hasChanges);
     }
 
     //? >=1.21.11 {

@@ -14,6 +14,10 @@ stonecutter {
 		replace("cam.getLeftVector()", "cam.leftVector()")
 		replace("cam.getUpVector()", "cam.upVector()")
 	}
+	replacements.string(current.parsed >= "26.4") {
+		replace("Mth.clamp(", "Math.clamp(")
+		replace("(graphics, tickCounter) ->", "graphics ->")
+	}
 	replacements.string(current.parsed >= "26.3") {
 		replace("com.mojang.blaze3d.buffers", "com.mojang.renderpearl.api.buffers")
 		replace("com.mojang.blaze3d.textures", "com.mojang.renderpearl.api.textures")
@@ -59,7 +63,7 @@ platform {
 	loader = "fabric"
 	dependencies {
 		required("minecraft") {
-			fabricLikeVersionRange = prop("deps.minecraft")
+			fabricLikeVersionRange = servedVersions.let { if (it.size > 1) ">=${it.first()} <=${it.last()}" else it.single() }
 		}
 		required("fabric-api") {
 			slug("fabric-api")
@@ -78,7 +82,8 @@ loom {
 	runs.named("client") {
 		client()
 		generateRunConfig.set(true)
-		runDirectory.set(layout.projectDirectory.dir("run"))
+		// Apart, because a world opened in a newer version does not go back
+		runDirectory.set(layout.projectDirectory.dir(if (playsNewest) "${servedVersions.last()}/run" else "run"))
 		programArguments.add("--username=Dev")
 		jvmArguments.addAll(devJvmArgs)
 		// From 26.3 the game compiles its shaders with native code that needs a bigger stack: without this, which
@@ -114,7 +119,7 @@ configurations.all {
 }
 
 dependencies {
-	minecraft("com.mojang:minecraft:${prop("deps.minecraft")}")
+	minecraft("com.mojang:minecraft:${if (playsNewest) servedVersions.last() else prop("deps.minecraft")}")
 	if (sc.current.parsed < "26") {
 		mappings(loom.layered {
 			officialMojangMappings()
@@ -125,7 +130,7 @@ dependencies {
 	modImplementation("net.fabricmc:fabric-loader:${prop("deps.fabric-loader-dev")}")
 	// implementation(libs.moulberry.mixinconstraints)
 	// include(libs.moulberry.mixinconstraints)
-	modImplementation("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric-api")}")
+	modImplementation("net.fabricmc.fabric-api:fabric-api:${prop(if (playsNewest) "newest.fabric-api" else "deps.fabric-api")}")
 	// Optional dependency: compiled against for its settings button, shipped by nobody.
 	modCompileOnly("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
 	modLocalRuntime("com.terraformersmc:modmenu:${prop("deps.modmenu")}")

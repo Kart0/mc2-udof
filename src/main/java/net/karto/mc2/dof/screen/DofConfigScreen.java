@@ -8,6 +8,7 @@ import net.karto.mc2.dof.shader.DofShaderManager;
 *///?}
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -205,18 +206,16 @@ public class DofConfigScreen extends Screen {
                     this.minecraft.setScreen(new DofConfigScreen(parent));
                 }
         ).bounds(cx + 82, speedY, 18, 20).build();
-        speedResetBtn.visible =
-                Math.abs(config.focusSpeedMultiplier - DEFAULT_SPEED_MULT)
-                        > 0.05f;
+        Widgets.show(speedResetBtn, Math.abs(config.focusSpeedMultiplier - DEFAULT_SPEED_MULT)
+                        > 0.05f);
 
         AbstractSliderButton speedSlider = makeSlider(cx - 100, speedY, 178,
                 (config.focusSpeedMultiplier - 0.1f) / (4.0f - 0.1f),
                 v -> {
                     config.focusSpeedMultiplier =
                             0.1f + (float)v * (4.0f - 0.1f);
-                    speedResetBtn.visible =
-                            Math.abs(config.focusSpeedMultiplier
-                                    - DEFAULT_SPEED_MULT) > 0.05f;
+                    Widgets.show(speedResetBtn, Math.abs(config.focusSpeedMultiplier
+                                    - DEFAULT_SPEED_MULT) > 0.05f);
                 },
                 () -> labelled("config.mc2_dof.focus_speed_label",
                         speedLabel(config.focusSpeedMultiplier)));
@@ -238,17 +237,15 @@ public class DofConfigScreen extends Screen {
                     this.minecraft.setScreen(new DofConfigScreen(parent));
                 }
         ).bounds(cx + 82, intensityY, 18, 20).build();
-        intensityResetBtn.visible =
-                Math.abs(config.blurIntensity - DEFAULT_INTENSITY) > 0.005f;
+        Widgets.show(intensityResetBtn, Math.abs(config.blurIntensity - DEFAULT_INTENSITY) > 0.005f);
 
         AbstractSliderButton intensitySlider = makeSlider(
                 cx - 100, intensityY, 178,
                 (config.blurIntensity - 0.5f),
                 v -> {
                     config.blurIntensity = 0.5f + (float)v;
-                    intensityResetBtn.visible =
-                            Math.abs(config.blurIntensity - DEFAULT_INTENSITY)
-                                    > 0.005f;
+                    Widgets.show(intensityResetBtn, Math.abs(config.blurIntensity - DEFAULT_INTENSITY)
+                                    > 0.005f);
                 },
                 () -> labelled("config.mc2_dof.intensity_label",
                         String.format("%d%%",
@@ -352,7 +349,7 @@ public class DofConfigScreen extends Screen {
         return slider;
     }
 
-    private void updateStyleTooltip(CycleButton<DofConfig.DofQuality> btn,
+    private void updateStyleTooltip(AbstractWidget btn,
                                     DofConfig.DofQuality quality) {
         String key = switch (quality) {
             case PERFORMANCE -> "config.mc2_dof.tooltip.performance";
@@ -384,10 +381,9 @@ public class DofConfigScreen extends Screen {
             case BALANCED    -> STYLE_WIDTH;
             case QUALITY     -> STYLE_WIDTH_BOKEH;
         });
-        shapeButton.visible = bokeh;
-        gaussianSlider.visible =
-                config.quality == DofConfig.DofQuality.BALANCED;
-        bokehSlider.visible    = bokeh;
+        Widgets.show(shapeButton, bokeh);
+        Widgets.show(gaussianSlider, config.quality == DofConfig.DofQuality.BALANCED);
+        Widgets.show(bokehSlider, bokeh);
     }
 
     //? <1.20.2 {

@@ -21,6 +21,15 @@ fun Project.propsList(vararg segments: String): List<String> = runCatching {
 	sc.properties.raw(*segments).asList().map { it.toString() }
 }.getOrElse { error("Missing or malformed '${segments.joinToString(".")}' in stonecutter.properties.toml") }
 
+/** The versions of the game that one jar serves, from the oldest. */
+val Project.servedVersions: List<String>
+	get() = listOf(prop("deps.minecraft")) +
+			sc.properties.rawOrNull("publish", "additionalVersions")?.asList().orEmpty().map { it.toString() }
+
+/** Whether the test game opens on the last version that the jar serves: `-Pnewest`. */
+val Project.playsNewest: Boolean
+	get() = providers.gradleProperty("newest").isPresent && servedVersions.size > 1
+
 fun Project.env(variable: String): String? {
 	providers.environmentVariable(variable).orNull?.let { return it }
 	return rootProject.file(".env").takeIf { it.exists() }?.let { f ->
