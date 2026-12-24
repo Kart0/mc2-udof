@@ -87,6 +87,13 @@ deps.neoforge = "21.1.250"
 deps.minecraft = "1.21.11"
 deps.neoforge = "21.11.42"
 
+[neoforge."26.4"]
+deps.minecraft = "26.4"
+deps.neoforge = "26.4.0.34-beta"
+# The same as in Fabric's
+publish.additionalVersions = ["26.4.1"]
+newest.neoforge = "26.4.1.4-beta"
+
 [neoforge."26.3"]
 deps.minecraft = "26.3"
 deps.neoforge = "26.3.0.26-beta"

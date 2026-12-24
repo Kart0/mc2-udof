@@ -14,6 +14,11 @@ stonecutter {
 		replace("cam.getLeftVector()", "cam.leftVector()")
 		replace("cam.getUpVector()", "cam.upVector()")
 	}
+	replacements.string(current.parsed >= "26.4") {
+		replace("Mth.clamp(", "Math.clamp(")
+		replace("(graphics, tickCounter) ->", "graphics ->")
+		replace("RegisterGuiLayersEvent", "RegisterHudLayersEvent")
+	}
 	replacements.string(current.parsed >= "26.3") {
 		replace("com.mojang.blaze3d.buffers", "com.mojang.renderpearl.api.buffers")
 		replace("com.mojang.blaze3d.textures", "com.mojang.renderpearl.api.textures")
@@ -44,7 +49,7 @@ platform {
 	loader = "neoforge"
 	dependencies {
 		required("minecraft") {
-			forgeLikeVersionRange = "[${prop("deps.minecraft")}]"
+			forgeLikeVersionRange = servedVersions.let { if (it.size > 1) "[${it.first()},${it.last()}]" else "[${it.single()}]" }
 		}
 		required("neoforge") {
 			forgeLikeVersionRange.set("[${prop("deps.neoforge")},)")
@@ -53,7 +58,7 @@ platform {
 }
 
 neoForge {
-	version = prop("deps.neoforge")
+	version = prop(if (playsNewest) "newest.neoforge" else "deps.neoforge")
 	accessTransformers.from(rootProject.file("src/main/resources/aw/${stonecutter.current.version}.cfg"))
 	validateAccessTransformers = true
 	// The default one cannot prepare the game from 26.3
@@ -69,14 +74,15 @@ neoForge {
 		val devJvmArgs = propsList("mod", "dev_jvm_args")
 		register("client") {
 			client()
-			gameDirectory = file("run/")
+			// Apart, because a world opened in a newer version does not go back
+			gameDirectory = file(if (playsNewest) "${servedVersions.last()}/run/" else "run/")
 			ideName = "NeoForge Client (${stonecutter.current.version})"
 			programArgument("--username=Dev")
 			// To test with Iris: only in the dev game, NeoForge checks every draw in a way that crashes with a
 			// shader pack. On 1.21.11 Iris also needs enableB3DValidationLayer = false in run/config/neoforge-client.toml.
 			systemProperty("neoforge.disableGlValidation", "true")
 			if (sc.current.parsed >= "26.3") {
-				systemProperty("neoforge.disableBlaze3DValidation", "true")
+				systemProperty("neoforge.disable${if (sc.current.parsed >= "26.4") "RenderPearl" else "Blaze3D"}Validation", "true")
 				// Mojang's launcher passes it and the dev game does not
 				jvmArguments.addAll("--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED")
 			}
@@ -99,6 +105,8 @@ neoForge {
 
 repositories {
 	mavenCentral()
+	// Where the game's own build of LWJGL is
+	if (sc.current.parsed >= "26.4") strictMaven("https://libraries.minecraft.net/", "org.lwjgl") { name = "Mojang" }
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
 }
 
