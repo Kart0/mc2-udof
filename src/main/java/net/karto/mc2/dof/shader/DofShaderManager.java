@@ -92,16 +92,6 @@ public class DofShaderManager {
     private static float rayScaleX = 1.0f;
     private static float rayScaleY = 1.0f;
 
-    private static final Identifier DOF_GAUSSIAN_ID =
-            DepthOfFieldMod.id("dof_gaussian");
-    private static final Identifier DOF_KAWASE_ID =
-            DepthOfFieldMod.id("dof_kawase");
-    private static final Identifier DOF_BOKEH_ID =
-            DepthOfFieldMod.id("dof_bokeh");
-    private static final Identifier DOF_HAND_ID =
-            DepthOfFieldMod.id("dof_hand");
-    private static final Identifier DOF_HAND_BOKEH_ID =
-            DepthOfFieldMod.id("dof_hand_bokeh");
 
     private static long    lastFrameNanos = 0L;
     private static float   frameSeconds   = 0.0f;
@@ -458,9 +448,7 @@ public class DofShaderManager {
         if (currentBlur < BLUR_INVISIBLE && smoothedCinematicBlur < BLUR_INVISIBLE
                 && smoothedNearBlur < BLUR_INVISIBLE) return;
 
-        // Solo el Bokeh usa las luces
-        EffectRunner.run(currentEffect(), effectValues(config),
-                config.quality == DofConfig.DofQuality.QUALITY);
+        EffectRunner.run(config.quality, effectValues(config));
     }
 
     // ── Detección cutout / excluidos ──────────────────────────────────────
@@ -718,9 +706,7 @@ public class DofShaderManager {
         float blur = smoothedNearBlur * handShare();
         if (blur < BLUR_INVISIBLE || ShaderPacks.inUse()) return;
 
-        Identifier effect = config.quality == DofConfig.DofQuality.QUALITY
-                ? DOF_HAND_BOKEH_ID : DOF_HAND_ID;
-        EffectRunner.runOnHand(effect, effectValues(config).withNear(blur, HAND_SHARP));
+        EffectRunner.runOnHand(config.quality, effectValues(config).withNear(blur, HAND_SHARP));
     }
 
     // ── Valores para los shaders ──────────────────────────────────────────
@@ -741,14 +727,6 @@ public class DofShaderManager {
     private static float focusMargin(DofConfig config) {
         return config.infiniteFocus
                 ? Math.max(1.0f, focusDistance / FULL_MARGIN_DISTANCE) : 1.0f;
-    }
-
-    private static Identifier currentEffect() {
-        return switch (DofConfigManager.getConfig().quality) {
-            case PERFORMANCE -> DOF_KAWASE_ID;
-            case BALANCED    -> DOF_GAUSSIAN_ID;
-            case QUALITY     -> DOF_BOKEH_ID;
-        };
     }
 
     // ── Invalidation ──────────────────────────────────────────────────────

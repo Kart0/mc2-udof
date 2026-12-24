@@ -1,6 +1,78 @@
 package net.karto.mc2.dof.shader;
 
-//? >=1.21.11 {
+//? >=26.2 && <26.3 {
+
+/*import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.karto.mc2.dof.DepthOfFieldMod;
+import net.karto.mc2.dof.config.DofConfig.DofQuality;
+import net.minecraft.client.Minecraft;
+
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+
+/^* Keeps the effects of each style and draws them over the finished image. ^/
+final class EffectRunner {
+
+    /^* The three are loaded at once: compiling one the first time something gets near would be a stutter. ^/
+    private record Effects(Effect far, Effect farAndNear, Effect hand) {
+
+        Effects(DofQuality style) {
+            this(new Effect(style.name().toLowerCase(Locale.ROOT), EffectPass.world(style, false)),
+                    new Effect(style.name().toLowerCase(Locale.ROOT) + "_near", EffectPass.world(style, true)),
+                    new Effect(style.name().toLowerCase(Locale.ROOT) + "_hand", EffectPass.hand(style)));
+        }
+    }
+
+    // With a null for a style that failed, so it is not tried again until the next reset
+    private static final Map<DofQuality, Effects> LOADED = new EnumMap<>(DofQuality.class);
+
+    private EffectRunner() {
+    }
+
+    static void run(DofQuality style, EffectValues values) {
+        Effects effects = effectsOf(style);
+        if (effects == null) return;
+        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+        draw(values.nearBlur() >= 0.002f ? effects.farAndNear : effects.far, values, main,
+                style == DofQuality.QUALITY ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS);
+    }
+
+    /^* Right after the game draws the hand, when the only depth there is the hand's. ^/
+    static void runOnHand(DofQuality style, EffectValues values) {
+        Effects effects = effectsOf(style);
+        if (effects != null) draw(effects.hand, values,
+                Minecraft.getInstance().gameRenderer.mainRenderTarget(), SharedEmission.NO_LIGHTS);
+    }
+
+    private static void draw(Effect effect, EffectValues values, RenderTarget main, int emissionMode) {
+        effect.draw(main, values, DepthRange.of(Minecraft.getInstance().gameRenderer.gameRenderState()
+                        .levelRenderState.cameraRenderState.projectionMatrix,
+                RenderSystem.getDevice().getDeviceInfo().isZZeroToOne()), emissionMode);
+    }
+
+    private static Effects effectsOf(DofQuality style) {
+        if (!LOADED.containsKey(style)) {
+            Effects effects = null;
+            try {
+                effects = new Effects(style);
+            } catch (RuntimeException e) {
+                DepthOfFieldMod.LOGGER.error("Failed to load the {} blur", style, e);
+            }
+            LOADED.put(style, effects);
+        }
+        return LOADED.get(style);
+    }
+
+    /^* Gives back the memory of the textures. The shaders stay: turning the mod on again is instant. ^/
+    static void reset() {
+        LOADED.values().removeIf(Objects::isNull);
+        Effect.closeTextures();
+    }
+}
+*///?} elif >=1.21.11 {
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 //? >=26.2 {
@@ -9,6 +81,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.karto.mc2.dof.DepthOfFieldMod;
+import net.karto.mc2.dof.config.DofConfig.DofQuality;
 import net.karto.mc2.dof.mixin.GameRendererAccessor;
 import net.karto.mc2.dof.mixin.PostChainAccessor;
 import net.karto.mc2.dof.mixin.PostPassAccessor;
@@ -42,15 +115,22 @@ final class EffectRunner {
     private EffectRunner() {
     }
 
-    /** @param sharedLights whether the effect uses the lights of Vanilla Atmosphere, when it is installed */
-    static void run(Identifier effect, EffectValues values, boolean sharedLights) {
+    private static Identifier idOf(DofQuality style, boolean hand) {
+        return DepthOfFieldMod.id(switch (style) {
+            case PERFORMANCE -> hand ? "dof_hand" : "dof_kawase";
+            case BALANCED    -> hand ? "dof_hand" : "dof_gaussian";
+            case QUALITY     -> hand ? "dof_hand_bokeh" : "dof_bokeh";
+        });
+    }
+
+    static void run(DofQuality style, EffectValues values) {
         Minecraft client = Minecraft.getInstance();
         RenderTarget main = client.getMainRenderTarget();
-        draw(client, effect, values, main, sharedLights ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS);
+        draw(client, idOf(style, false), values, main, style == DofQuality.QUALITY ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS);
     }
 
     /** Right after the game draws the hand, when the only depth there is the hand's. */
-    static void runOnHand(Identifier effect, EffectValues values) {
+    static void runOnHand(DofQuality style, EffectValues values) {
         Minecraft client = Minecraft.getInstance();
         RenderTarget main = client.getMainRenderTarget();
         //? >=26.3 {
@@ -58,7 +138,7 @@ final class EffectRunner {
         if (!client.gameRenderer.getAppliedPostEffects().isEmpty())
             main = HandTarget.of(main, ((GameRendererAccessor) client.gameRenderer).getHandTarget());
         *///?}
-        draw(client, effect, values, main, SharedEmission.NO_LIGHTS);
+        draw(client, idOf(style, true), values, main, SharedEmission.NO_LIGHTS);
     }
 
     private static void draw(Minecraft client, Identifier effect, EffectValues values, RenderTarget main, int emissionMode) {
@@ -140,6 +220,7 @@ final class EffectRunner {
 //?} else {
 /*import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.karto.mc2.dof.DepthOfFieldMod;
+import net.karto.mc2.dof.config.DofConfig.DofQuality;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
@@ -165,7 +246,23 @@ final class EffectRunner {
     private EffectRunner() {
     }
 
-    static void run(ResourceLocation id, EffectValues values, boolean sharedLights) {
+    static void run(DofQuality style, EffectValues values) {
+        draw(idOf(style, false), values, style == DofQuality.QUALITY ? LIGHTS_BY_BRIGHTNESS : NO_LIGHTS);
+    }
+
+    static void runOnHand(DofQuality style, EffectValues values) {
+        draw(idOf(style, true), values, NO_LIGHTS);
+    }
+
+    private static ResourceLocation idOf(DofQuality style, boolean hand) {
+        return DepthOfFieldMod.id(switch (style) {
+            case PERFORMANCE -> hand ? "dof_hand" : "dof_kawase";
+            case BALANCED    -> hand ? "dof_hand" : "dof_gaussian";
+            case QUALITY     -> hand ? "dof_hand_bokeh" : "dof_bokeh";
+        });
+    }
+
+    private static void draw(ResourceLocation id, EffectValues values, int emissionMode) {
         if (!EFFECTS.containsKey(id)) EFFECTS.put(id, load(id));
         LegacyEffect effect = EFFECTS.get(id);
         if (effect == null) return;
@@ -173,11 +270,7 @@ final class EffectRunner {
         Minecraft client = Minecraft.getInstance();
         RenderTarget main = client.getMainRenderTarget();
         effect.draw(main, TARGETS, values, DepthRange.of(client.gameRenderer.getProjectionMatrix(70), false),
-                sharedLights ? LIGHTS_BY_BRIGHTNESS : NO_LIGHTS);
-    }
-
-    static void runOnHand(ResourceLocation id, EffectValues values) {
-        run(id, values, false);
+                emissionMode);
     }
 
     static void reset() {

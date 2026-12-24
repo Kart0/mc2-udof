@@ -71,6 +71,16 @@ final class SharedEmission {
         return view != null && !view.isClosed();
     }
 
+    //? >=26.2 && <26.3 {
+    /*// The placeholder is not read by the shader while there is no texture
+    static GpuTextureView emissionOr(GpuTextureView placeholder) {
+        return usable(emission) ? emission : placeholder;
+    }
+
+    static GpuTextureView terrainOr(GpuTextureView placeholder) {
+        return usable(terrain) ? terrain : placeholder;
+    }
+    *///?} else {
     /** Swaps the placeholder inputs of the effect for the shared textures. Safe to call every frame. */
     static void attach(List<PostPass.Input> inputs) {
         inputs.replaceAll(input -> switch (input.samplerName()) {
@@ -108,5 +118,6 @@ final class SharedEmission {
             return placeholder.bilinear();
         }
     }
+    //?}
 }
 //?}
