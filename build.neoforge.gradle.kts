@@ -56,6 +56,8 @@ neoForge {
 	version = prop("deps.neoforge")
 	accessTransformers.from(rootProject.file("src/main/resources/aw/${stonecutter.current.version}.cfg"))
 	validateAccessTransformers = true
+	// The default one cannot prepare the game from 26.3
+	if (sc.current.parsed >= "26.3") neoFormRuntime { version = "2.0.31" }
 
 	if (sc.properties.contains("deps.parchment")) parchment {
 		val (mc, ver) = prop("deps.parchment").split(':')
@@ -73,6 +75,11 @@ neoForge {
 			// To test with Iris: only in the dev game, NeoForge checks every draw in a way that crashes with a
 			// shader pack. On 1.21.11 Iris also needs enableB3DValidationLayer = false in run/config/neoforge-client.toml.
 			systemProperty("neoforge.disableGlValidation", "true")
+			if (sc.current.parsed >= "26.3") {
+				systemProperty("neoforge.disableBlaze3DValidation", "true")
+				// Mojang's launcher passes it and the dev game does not
+				jvmArguments.addAll("--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED")
+			}
 			jvmArguments.addAll(devJvmArgs)
 		}
 		register("server") {
