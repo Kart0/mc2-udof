@@ -1,4 +1,5 @@
 {
+  "key.category.dof.general": "Universal Depth of Field",
   "key.mc2dof.toggle": "Включить/выключить глубину резкости",
   "key.mc2dof.open_config": "Открыть настройки DoF",
   "config.mc2_dof.title": "MC2 - Глубина резкости",

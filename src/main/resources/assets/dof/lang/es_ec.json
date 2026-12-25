@@ -1,4 +1,5 @@
 {
+  "key.category.dof.general": "Universal Depth of Field",
   "key.mc2dof.toggle": "Alternar profundidad de campo",
   "key.mc2dof.open_config": "Abrir configuración de DoF",
   "config.mc2_dof.title": "MC2 - Profundidad de campo",

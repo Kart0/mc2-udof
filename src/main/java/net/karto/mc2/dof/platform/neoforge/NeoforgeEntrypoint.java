@@ -24,7 +24,11 @@ public class NeoforgeEntrypoint {
 	public NeoforgeEntrypoint(IEventBus modBus, ModContainer container) {
 		DepthOfFieldMod.onInitializeClient();
 
-		modBus.addListener((RegisterKeyMappingsEvent event) -> DofKeyMappings.ALL.forEach(event::register));
+		modBus.addListener((RegisterKeyMappingsEvent event) -> {
+			//? >=1.21.11
+			event.registerCategory(DofKeyMappings.CATEGORY);
+			DofKeyMappings.ALL.forEach(event::register);
+		});
 		modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
 				DepthOfFieldMod.id("focus_rect"), (graphics, tickCounter) -> FocusRectOverlay.render(graphics)));
 		modBus.addListener((InterModProcessEvent event) -> NeoforgePlatform.receiveSharedObjects());
