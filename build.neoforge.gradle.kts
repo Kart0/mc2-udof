@@ -103,8 +103,11 @@ neoForge {
 
 repositories {
 	mavenCentral()
-	// Where the game's own build of LWJGL is
-	if (sc.current.parsed >= "26.4") strictMaven("https://libraries.minecraft.net/", "org.lwjgl") { name = "Mojang" }
+	// Where the game's own build of LWJGL is. Not strict: the normal ones are only in Maven Central
+	if (sc.current.parsed >= "26.4") maven("https://libraries.minecraft.net/") {
+		name = "Mojang"
+		content { includeGroup("org.lwjgl") }
+	}
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
 }
 
