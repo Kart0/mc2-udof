@@ -56,7 +56,12 @@ platform {
 }
 
 legacyForge {
-	version = "${prop("deps.minecraft")}-${prop("deps.forge")}"
+	enable {
+		forgeVersion = "${prop("deps.minecraft")}-${prop("deps.forge")}"
+		// On GitHub it is off by default, and then the game keeps parameters with repeated names that Java 17
+		// cannot extend from an anonymous class
+		isDisableRecompilation = false
+	}
 
 	validateAccessTransformers = true
 
