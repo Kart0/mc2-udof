@@ -192,10 +192,11 @@ public class DofShaderManager {
                     .distanceTo(client.player.getEyePosition());
             hitDistance = camToPlayer;
             targetDistance = camToPlayer;
-            // Con Cinematic Background el jugador no cuenta como algo enfocado:
-            // en esta vista el fondo es siempre del cinematográfico
+            // Con Cinematic Background el jugador no cuenta como algo enfocado y el fondo
+            // es del cinematográfico, salvo que Near Blur esté activado: entonces manda él
             hasTarget   = (config.infiniteFocus || camToPlayer <= smoothedEffectiveTrigger)
-                    && !config.cinematicBackground;
+                    && (!config.cinematicBackground
+                    || config.nearBlurMode != DofConfig.NearBlurMode.OFF);
             cinematicRefDistance = camToPlayer;
 
             // Usamos effectiveTrigger para que el zoom extienda el rango
