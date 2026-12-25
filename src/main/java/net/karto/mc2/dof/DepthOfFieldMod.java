@@ -22,7 +22,7 @@ import net.karto.mc2.dof.platform.fabric.FabricPlatform;
 public class DepthOfFieldMod {
 
 	public static final String MOD_ID = /*$ mod_id*/ "dof";
-	public static final String MOD_VERSION = /*$ mod_version*/ "2.0.0";
+	public static final String MOD_VERSION = /*$ mod_version*/ "3.0.0";
 	public static final String MOD_FRIENDLY_NAME = /*$ mod_name*/ "MC2 - Universal Depth of Field";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 

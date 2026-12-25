@@ -10,20 +10,20 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Supplier;
 
 /**
- * What glows in this frame, drawn by MC2 - Vanilla Atmosphere when it is installed: with it the
+ * What glows in this frame, drawn by MC2 - Luminous Atmosphere when it is installed: with it the
  * bokeh knows the real lights instead of guessing them by brightness.
  *
- * <p>Vanilla Atmosphere is only on Fabric for now. On NeoForge it would only have to send the same
+ * <p>Luminous Atmosphere is only on Fabric for now. On NeoForge it would only have to send the same
  * object under the same key: see NeoforgePlatform.receiveSharedObjects.
  *
- * <p>Vanilla Atmosphere (its class EmissionShare) offers a {@code Supplier<GpuTextureView[]>}.
+ * <p>Luminous Atmosphere (its class EmissionShare) offers a {@code Supplier<GpuTextureView[]>}.
  * It gives null when there is nothing to look at (its bloom is off, or a shader pack is in
  * use), else [0] entities, items, particles and translucent terrain at full size, and [1] the
  * opaque terrain at half size, or null when nothing in it glows.
  */
 final class SharedEmission {
 
-    private static final String KEY = "mc2_vatmosphere:emission_textures";
+    private static final String KEY = "mc2_latmosphere:emission_textures";
 
     /** Values of the shader's emissionMode. */
     static final int NONE = 0, WITHOUT_TERRAIN = 1, WITH_TERRAIN = 2;
@@ -55,7 +55,7 @@ final class SharedEmission {
             if (usable(views[1])) terrain = views[1];
         } catch (RuntimeException | LinkageError e) {
             failed = true;
-            DepthOfFieldMod.LOGGER.warn("Could not read the lights of Vanilla Atmosphere, finding them by brightness", e);
+            DepthOfFieldMod.LOGGER.warn("Could not read the lights of Luminous Atmosphere, finding them by brightness", e);
             return NONE;
         }
         return terrain == null ? WITHOUT_TERRAIN : WITH_TERRAIN;
@@ -77,7 +77,7 @@ final class SharedEmission {
 //?} else {
 /*import com.mojang.blaze3d.pipeline.RenderTarget;
 
-/^* MC2 - Vanilla Atmosphere is not on these versions: the lights are found by brightness. ^/
+/^* MC2 - Luminous Atmosphere is not on these versions: the lights are found by brightness. ^/
 final class SharedEmission {
 
     static final int NO_LIGHTS = -1;

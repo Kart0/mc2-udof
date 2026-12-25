@@ -2,7 +2,7 @@
 id = "dof"
 name = "MC2 - Universal Depth of Field"
 group = "net.karto.mc2"
-version = "2.0.0"
+version = "3.0.0"
 channel_tag = ""
 description = "Cinematic Depth of Field effect for Minecraft — no shaders required."
 authors = ["KartO"]

@@ -27,8 +27,8 @@
   "config.mc2_dof.focus_width": "Ancho de enfoque",
   "config.mc2_dof.focus_height": "Alto de enfoque",
   "config.mc2_dof.esc_save": "ESC = guardar y cerrar",
-  "config.mc2_dof.speed.glacial": "Glaciar",
-  "config.mc2_dof.speed.instant": "Instantáneo",
+  "config.mc2_dof.speed.glacial": "Glacial",
+  "config.mc2_dof.speed.instant": "Instantánea",
   "config.mc2_dof.speed.natural": "Natural",
   "config.mc2_dof.focus_mode.cursor": "Enfoque: Cursor",
   "config.mc2_dof.focus_mode.area": "Enfoque: Área",
@@ -42,6 +42,6 @@
   "config.mc2_dof.near_blur.world": "Entorno",
   "config.mc2_dof.near_blur.world_and_player": "Entorno y jugador",
   "config.mc2_dof.near_blur_tooltip": "Desenfoca lo que está más cerca que lo enfocado.\nJugador: tu mano, o tu personaje en tercera persona trasera.\nLos mapas y el catalejo quedan nítidos en la mano.",
-  "config.mc2_dof.cinematic_background": "Fondo Cinematográfico",
-  "config.mc2_dof.cinematic_background_tooltip": "Solo se aplica en Tercera Persona Trasera/Frontal"
+  "config.mc2_dof.cinematic_background": "Fondo cinematográfico",
+  "config.mc2_dof.cinematic_background_tooltip": "Solo se aplica en tercera persona (trasera y frontal)"
 }

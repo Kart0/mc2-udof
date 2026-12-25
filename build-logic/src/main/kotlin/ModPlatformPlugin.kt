@@ -153,11 +153,10 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 		val namesRefmap = ctx.loader is Loader.Forge
 		val packageWithRefmap = "\"refmap\": \"${ctx.modId}.mixins.refmap.json\", \"package\":"
 		val newShaderLanguage = ctx.stonecutter.current.parsed >= "26.3"
-		val renamedScreenQuad = ctx.stonecutter.current.parsed >= "26.4"
 		tasks.named<ProcessResources>("processResources") {
 			dependsOn(tasks.named("stonecutterGenerate"), "kspKotlin")
 			// Gradle does not notice a change in the filters below by itself
-			inputs.property("shaderFormat", "$newShaderLanguage $renamedScreenQuad")
+			inputs.property("shaderFormat", newShaderLanguage)
 			filesMatching("*.mixins.json") {
 				expand("java" to javaVersionValue)
 				// Forge plays with other names than the ones we compile against, and a mixin config only finds them
@@ -175,10 +174,6 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 						else -> line
 					}
 				}
-			}
-			// From 26.4 the shader that covers the screen has another name
-			if (renamedScreenQuad) filesMatching("assets/*/post_effect/**") {
-				filter { line -> line.replace("minecraft:core/screenquad", "minecraft:core/screentriangle") }
 			}
 			exclude(excluded)
 		}
