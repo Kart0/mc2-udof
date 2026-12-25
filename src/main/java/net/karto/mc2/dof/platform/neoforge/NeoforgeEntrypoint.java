@@ -30,7 +30,7 @@ public class NeoforgeEntrypoint {
 			DofKeyMappings.ALL.forEach(event::register);
 		});
 		modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
-				DepthOfFieldMod.id("focus_rect"), (graphics, tickCounter) -> FocusRectOverlay.render(graphics)));
+				DepthOfFieldMod.id("focus_rect"), graphics -> FocusRectOverlay.render(graphics)));
 		modBus.addListener((InterModProcessEvent event) -> NeoforgePlatform.receiveSharedObjects());
 
 		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> DofKeyMappings.tick(Minecraft.getInstance()));

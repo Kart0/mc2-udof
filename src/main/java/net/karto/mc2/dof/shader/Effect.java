@@ -2,35 +2,36 @@ package net.karto.mc2.dof.shader;
 
 //? >=1.21.11 {
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 //? >=26.3 {
-/*import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.device.DeviceInfo;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.UniformType;
-*///?} else {
-import com.mojang.blaze3d.pipeline.BlendFunction;
+//?} else {
+/*import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderPass;
-//?}
+*///?}
 //? >=26.4 {
-/*import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
-*///?} elif >=26.3 {
-/*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-*///?} else {
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+//?} elif >=26.3 {
+//import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//?} else {
+//import com.mojang.blaze3d.pipeline.RenderPipeline;
 //?}
 //? >=26.2 && <26.3 {
 /*import com.mojang.blaze3d.GpuFormat;
@@ -40,18 +41,18 @@ import com.mojang.blaze3d.systems.DeviceInfo;
 import com.mojang.blaze3d.systems.RenderPassDescriptor;
 *///?}
 //? >=26.1 && <26.3 {
-/*import com.mojang.blaze3d.pipeline.ColorTargetState;
-*///?}
-//? >=26.2 {
-/*import com.mojang.blaze3d.buffers.GpuBufferSlice;
-*///?} else {
-import com.mojang.blaze3d.opengl.GlTexture;
-import com.mojang.blaze3d.textures.GpuTexture;
-import net.minecraft.client.renderer.RenderPipelines;
+//import com.mojang.blaze3d.pipeline.ColorTargetState;
 //?}
-//? neoforge && <26.1 {
-/*import net.neoforged.neoforge.client.blaze3d.validation.ValidationGpuTexture;
+//? >=26.2 {
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+//?} else {
+/*import com.mojang.blaze3d.opengl.GlTexture;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import net.minecraft.client.renderer.RenderPipelines;
 *///?}
+//? neoforge && <26.1 {
+//import net.neoforged.neoforge.client.blaze3d.validation.ValidationGpuTexture;
+//?}
 import net.karto.mc2.dof.DepthOfFieldMod;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.resources.Identifier;
@@ -61,10 +62,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 //? >=26.1 {
-/*import java.util.Optional;
-*///?}
+import java.util.Optional;
+//?}
 //? <26.2 {
-import java.util.OptionalInt;
+//import java.util.OptionalInt;
 //?}
 
 /**
@@ -77,9 +78,9 @@ final class Effect {
 
     private static final String UBO_NAME = "DofParamsUniforms";
     //? >=26.4 {
-    /*private static final String SCREEN_VERTEX_SHADER = "core/screentriangle";
-    *///?} else {
-    private static final String SCREEN_VERTEX_SHADER = "core/screenquad";
+    private static final String SCREEN_VERTEX_SHADER = "core/screentriangle";
+    //?} else {
+    //private static final String SCREEN_VERTEX_SHADER = "core/screenquad";
     //?}
 
     // The colors of the effect come multiplied by their alpha
@@ -97,10 +98,10 @@ final class Effect {
 
     Effect(List<EffectPass> passes) {
         //? >=26.2 {
-        /*DeviceInfo card = RenderSystem.getDevice().getDeviceInfo();
+        DeviceInfo card = RenderSystem.getDevice().getDeviceInfo();
         if (card.backendName().equals("Vulkan") && card.vendorName().equalsIgnoreCase("Intel"))
             passes = EffectPass.onePerTexture(passes);
-        *///?}
+        //?}
         this.passes = passes;
     }
 
@@ -124,11 +125,11 @@ final class Effect {
     private static RenderPipeline load(EffectPass pass) {
         RenderPipeline pipeline = createPipeline(pass.shader + "_" + PIPELINES.size(), pass);
         //? >=26.4 {
-        /*if (RenderSystem.getCompiledPipelineNullable(pipeline, layoutOf(pass).subpass(0)) == null)
-        *///?} elif >=26.3 {
-        /*if (RenderSystem.getCompiledPipelineNullable(pipeline) == null)
-        *///?} else {
-        if (!RenderSystem.getDevice().precompilePipeline(pipeline).isValid())
+        if (RenderSystem.getCompiledPipelineNullable(pipeline, layoutOf(pass).subpass(0)) == null)
+        //?} elif >=26.3 {
+        //if (RenderSystem.getCompiledPipelineNullable(pipeline) == null)
+        //?} else {
+        //if (!RenderSystem.getDevice().precompilePipeline(pipeline).isValid())
         //?}
             throw new IllegalStateException("Could not compile the shader " + pass.shader + " " + pass.defines);
         return pipeline;
@@ -136,28 +137,28 @@ final class Effect {
 
     private static RenderPipeline createPipeline(String name, EffectPass pass) {
         //? >=26.2 {
-        /*BindGroupLayout.Builder layout = BindGroupLayout.builder().withUniform(UBO_NAME, UniformType.UNIFORM_BUFFER);
+        BindGroupLayout.Builder layout = BindGroupLayout.builder().withUniform(UBO_NAME, UniformType.UNIFORM_BUFFER);
         //? >=26.3 {
-        /^for (String sampler : pass.inputs.keySet()) layout.withUniform(sampler, UniformType.COMBINED_IMAGE_SAMPLER);
-        ^///?} else {
-        pass.inputs.keySet().forEach(layout::withSampler);
+        for (String sampler : pass.inputs.keySet()) layout.withUniform(sampler, UniformType.COMBINED_IMAGE_SAMPLER);
+        //?} else {
+        //pass.inputs.keySet().forEach(layout::withSampler);
         //?}
         RenderPipeline.Builder pipeline = RenderPipeline.builder()
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withBindGroupLayout(layout.build());
         for (int i = 0; i < pass.outputs.size(); i++)
-            pipeline.withColorTargetState(i, pass.isOverTheScreen() ? overTheScreen() : ColorTargetState.DEFAULT);
-        *///?} else {
-        RenderPipeline.Builder pipeline = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+            pipeline.withColorTargetState(i, pass.isOverTheScreen() ? overTheScreen() : overTheOldImage());
+        //?} else {
+        /*RenderPipeline.Builder pipeline = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
                 .withUniform(UBO_NAME, UniformType.UNIFORM_BUFFER);
         pass.inputs.keySet().forEach(pipeline::withSampler);
         if (pass.isOverTheScreen())
             //? >=26.1 {
-            /*pipeline.withColorTargetState(overTheScreen());
-            *///?} else {
-            pipeline.withBlend(OVER_THE_SCREEN).withColorWrite(true, false);
+            pipeline.withColorTargetState(overTheScreen());
+            //?} else {
+            //pipeline.withBlend(OVER_THE_SCREEN).withColorWrite(true, false);
             //?}
-        //?}
+        *///?}
         pass.defines.forEach(pipeline::withShaderDefine);
         return pipeline
                 .withLocation(DepthOfFieldMod.id(name))
@@ -166,21 +167,38 @@ final class Effect {
                 .build();
     }
 
-    //? >=26.1 {
-    /*private static ColorTargetState overTheScreen() {
-        return new ColorTargetState(Optional.of(OVER_THE_SCREEN),
-                //? >=26.2 && <26.4
-                /^GpuFormat.RGBA8_UNORM,^/
-                ColorTargetState.WRITE_COLOR);
+    //? >=26.3 {
+    /**
+     * What a pass writes takes the place of the last frame. On OpenGL that is asked for as one more blending:
+     * a program drawing over the game, like a recorder, can leave the blending on for every texture, and the
+     * game only looks after the first one. The others would pile up the old frames and leave trails.
+     */
+    private static ColorTargetState overTheOldImage() {
+        return RenderSystem.getDevice().getDeviceInfo().backendName().equals("OpenGL")
+                ? new ColorTargetState(new BlendFunction(BlendFactor.ONE, BlendFactor.ZERO))
+                : ColorTargetState.DEFAULT;
+    }
+    //?} elif >=26.2 {
+    /*private static ColorTargetState overTheOldImage() {
+        return ColorTargetState.DEFAULT;
     }
     *///?}
+
+    //? >=26.1 {
+    private static ColorTargetState overTheScreen() {
+        return new ColorTargetState(Optional.of(OVER_THE_SCREEN),
+                //? >=26.2 && <26.4
+                //GpuFormat.RGBA8_UNORM,
+                ColorTargetState.WRITE_COLOR);
+    }
+    //?}
 
     void draw(RenderTarget main, EffectValues effectValues, DepthRange depth, int emissionMode) {
         GpuBuffer buffer = values.currentBuffer();
         //? >=26.2 {
-        /*try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
-        *///?} else {
-        try (GpuBuffer.MappedView view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, false, true)) {
+        try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
+        //?} else {
+        //try (GpuBuffer.MappedView view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, false, true)) {
         //?}
             effectValues.write(view.data(), main.width, main.height, depth, emissionMode);
         }
@@ -191,11 +209,11 @@ final class Effect {
     private static void drawPass(EffectPass pass, RenderPipeline pipeline, GpuBuffer buffer, RenderTarget main) {
         try (RenderPass renderPass = begin(pass, main)) {
             //? >=26.4 {
-            /*renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
-            *///?} elif >=26.3 {
-            /*renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
-            *///?} else {
-            renderPass.setPipeline(pipeline);
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
+            //?} elif >=26.3 {
+            //renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+            //?} else {
+            //renderPass.setPipeline(pipeline);
             //?}
             renderPass.setUniform(UBO_NAME, buffer);
             pass.inputs.forEach((sampler, input) -> {
@@ -203,25 +221,25 @@ final class Effect {
                 GpuSampler reading = RenderSystem.getSamplerCache().getClampToEdge(
                         input.equals(EffectPass.DEPTH) ? FilterMode.NEAREST : FilterMode.LINEAR);
                 //? >=26.3 {
-                /*renderPass.setUniform(sampler, texture, reading);
-                *///?} else {
-                renderPass.bindTexture(sampler, texture, reading);
+                renderPass.setUniform(sampler, texture, reading);
+                //?} else {
+                //renderPass.bindTexture(sampler, texture, reading);
                 //?}
             });
             //? >=26.2 {
-            /*renderPass.draw(3, 1, 0, 0);
-            *///?} else {
-            // The game can only write to one texture at a time here, but OpenGL can do more
+            renderPass.draw(3, 1, 0, 0);
+            //?} else {
+            /*// The game can only write to one texture at a time here, but OpenGL can do more
             int[] others = pass.outputs.keySet().stream().skip(1).mapToInt(output -> glId(texture(output, main))).toArray();
             ExtraOutputs.attach(others);
             renderPass.draw(0, 3);
             ExtraOutputs.detach(others);
-            //?}
+            *///?}
         }
     }
 
     //? >=26.4 {
-    /*private static RenderPassLayout layoutOf(EffectPass pass) {
+    private static RenderPassLayout layoutOf(EffectPass pass) {
         return RenderPassLayout.simple("MC2-DoF " + pass.shader, GpuFormat.RGBA8_UNORM, pass.outputs.size());
     }
 
@@ -233,22 +251,22 @@ final class Effect {
         }
         return RenderSystem.getDevice().createCommandEncoder().createRenderPass(outputs.build());
     }
-    *///?} elif >=26.2 {
+    //?} elif >=26.2 {
     /*private static RenderPass begin(EffectPass pass, RenderTarget main) {
         //? >=26.3 {
-        /^var outputs = RenderPassDescriptor.builder(() -> "MC2-DoF " + pass.shader);
+        var outputs = RenderPassDescriptor.builder(() -> "MC2-DoF " + pass.shader);
         for (String output : pass.outputs.keySet()) outputs.withColorAttachment(texture(output, main));
         return RenderSystem.getDevice().createCommandEncoder().createRenderPass(outputs.build());
-        ^///?} else {
-        var outputs = RenderPassDescriptor.create(() -> "MC2-DoF " + pass.shader);
+        //?} else {
+        /^var outputs = RenderPassDescriptor.create(() -> "MC2-DoF " + pass.shader);
         for (String output : pass.outputs.keySet()) outputs.withColorAttachment(texture(output, main));
         GpuTextureView size = texture(pass.firstOutput(), main);
         return RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 outputs.withRenderArea(new RenderPass.RenderArea(0, 0, size.getWidth(0), size.getHeight(0))));
-        //?}
+        ^///?}
     }
     *///?} else {
-    private static RenderPass begin(EffectPass pass, RenderTarget main) {
+    /*private static RenderPass begin(EffectPass pass, RenderTarget main) {
         return RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 () -> "MC2-DoF " + pass.shader, texture(pass.firstOutput(), main), OptionalInt.empty());
     }
@@ -256,12 +274,12 @@ final class Effect {
     private static int glId(GpuTextureView view) {
         GpuTexture texture = view.texture();
         //? neoforge && <26.1 {
-        /*// NeoForge can wrap the textures to check how they are used, and does it in a development environment
+        /^// NeoForge can wrap the textures to check how they are used, and does it in a development environment
         if (texture instanceof ValidationGpuTexture wrapper) texture = wrapper.getRealTexture();
-        *///?}
+        ^///?}
         return ((GlTexture) texture).glId();
     }
-    //?}
+    *///?}
 
     private static GpuTextureView texture(String name, RenderTarget main) {
         return switch (name) {
@@ -274,11 +292,11 @@ final class Effect {
                 int height = Math.max(1, main.height >> EffectPass.halvings(name));
                 RenderTarget texture = TEXTURES.computeIfAbsent(name, key ->
                         //? >=26.3 {
-                        /*new TextureTarget("MC2-DoF " + key, width, height, GpuFormat.RGBA8_UNORM, null));
-                        *///?} elif >=26.2 {
-                        /*new TextureTarget("MC2-DoF " + key, width, height, false, GpuFormat.RGBA8_UNORM));
-                        *///?} else {
-                        new TextureTarget("MC2-DoF " + key, width, height, false));
+                        new TextureTarget("MC2-DoF " + key, width, height, GpuFormat.RGBA8_UNORM, null));
+                        //?} elif >=26.2 {
+                        //new TextureTarget("MC2-DoF " + key, width, height, false, GpuFormat.RGBA8_UNORM));
+                        //?} else {
+                        //new TextureTarget("MC2-DoF " + key, width, height, false));
                         //?}
                 if (texture.width != width || texture.height != height) texture.resize(width, height);
                 yield texture.getColorTextureView();
@@ -299,7 +317,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import net.karto.mc2.dof.DepthOfFieldMod;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -492,14 +510,14 @@ final class Effect {
                 .replace("#version 330\n", header));
         StringBuilder result = new StringBuilder();
         while (imports.find()) {
-            ResourceLocation id = ResourceLocation.tryParse(imports.group(1));
+            Identifier id = Identifier.tryParse(imports.group(1));
             imports.appendReplacement(result, Matcher.quoteReplacement(
                     read(id.withPath("shaders/include/" + id.getPath()))));
         }
         return imports.appendTail(result).toString();
     }
 
-    private static String read(ResourceLocation file) {
+    private static String read(Identifier file) {
         try (Reader reader = Minecraft.getInstance().getResourceManager().openAsReader(file)) {
             StringBuilder text = new StringBuilder();
             char[] part = new char[4096];

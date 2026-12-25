@@ -4,15 +4,15 @@ import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 import net.karto.mc2.dof.shader.DofShaderManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 //? >=1.21.11 {
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //?} else {
-/*import com.mojang.blaze3d.platform.InputConstants;
-*///?}
+//import com.mojang.blaze3d.platform.InputConstants;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -90,7 +90,7 @@ public class FocusCalibrationScreen extends Screen {
         return (v - 0.05f) / 0.95f * widthSliderLen();
     }
     private float handleToWidth(float px) {
-        return Mth.clamp(px / widthSliderLen() * 0.95f + 0.05f, 0.05f, 1.0f);
+        return Math.clamp(px / widthSliderLen() * 0.95f + 0.05f, 0.05f, 1.0f);
     }
 
     // ── Slider ALTO ───────────────────────────────────────────────────────
@@ -103,20 +103,20 @@ public class FocusCalibrationScreen extends Screen {
         return (v - 0.05f) / 0.95f * heightSliderLen();
     }
     private float handleToHeight(float px) {
-        return Mth.clamp(px / heightSliderLen() * 0.95f + 0.05f, 0.05f, 1.0f);
+        return Math.clamp(px / heightSliderLen() * 0.95f + 0.05f, 0.05f, 1.0f);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────
 
-    private void drawTextWithBg(GuiGraphics g, String text, int x, int y,
+    private void drawTextWithBg(GuiGraphicsExtractor g, String text, int x, int y,
                                 int textColor) {
         int w = font.width(text);
         int h = font.lineHeight;
         g.fill(x - 2, y - 1, x + w + 2, y + h + 1, 0xAA000000);
-        g.drawString(font, text, x, y, textColor);
+        g.text(font, text, x, y, textColor);
     }
 
-    private void drawSliderBg(GuiGraphics g, int x, int y, int w, int h) {
+    private void drawSliderBg(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         g.fill(x - 4, y - 4, x + w + 4, y + h + 4, 0xAA000000);
     }
 
@@ -125,22 +125,22 @@ public class FocusCalibrationScreen extends Screen {
     //? >=1.20.2 {
     @Override
     //? >=26.4 {
-    /*public void extractBackground(GuiGraphicsExtractor graphics) {
-    *///?} else {
-    public void renderBackground(GuiGraphics graphics, int mouseX,
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+    //?} else {
+    /*public void extractBackground(GuiGraphicsExtractor graphics, int mouseX,
                                  int mouseY, float partialTick) {
-    //?}
+    *///?}
         // Sin fondo — mundo visible. Antes de 1.20.2 solo hay fondo si la pantalla lo pide
     }
     //?}
 
     @Override
     //? >=26.4 {
-    /*public void extractRenderState(GuiGraphicsExtractor graphics) {
-    *///?} else {
-    public void render(GuiGraphics graphics, int mouseX,
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+    //?} else {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX,
                        int mouseY, float partialTick) {
-    //?}
+    *///?}
 
         // Sliders solo visibles en modo área
         if (!config.cursorFocus) {
@@ -189,13 +189,13 @@ public class FocusCalibrationScreen extends Screen {
         renderFocusRect(graphics);
 
         //? >=26.4 {
-        /*super.extractRenderState(graphics);
-        *///?} else {
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
+        //?} else {
+        //super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         //?}
     }
 
-    private void renderFocusRect(GuiGraphics graphics) {
+    private void renderFocusRect(GuiGraphicsExtractor graphics) {
         int cx = width  / 2;
         int cy = height / 2;
 
@@ -350,7 +350,7 @@ public class FocusCalibrationScreen extends Screen {
 
     private void saveAndClose() {
         DofConfigManager.saveConfig();
-        Minecraft.getInstance().setScreen(parent);
+        Minecraft.getInstance().gui.setScreen(parent);
     }
 
     @Override public boolean isPauseScreen()    { return false; }

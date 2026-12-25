@@ -33,7 +33,7 @@ record FocusGrid(int columns, int rows, float halfWidth, float halfHeight) {
     }
 
     private static int points(float blocks) {
-        return Mth.clamp((int) Math.ceil(blocks / SPACING) + 1, 2, MAX_POINTS);
+        return Math.clamp((int) Math.ceil(blocks / SPACING) + 1, 2, MAX_POINTS);
     }
 
     void forEachPoint(int part, PointConsumer consumer) {

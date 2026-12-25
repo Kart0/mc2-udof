@@ -23,7 +23,7 @@ import net.karto.mc2.dof.compat.ShaderPacks;
 import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 //? <26.1 {
-import net.karto.mc2.dof.mixin.GameRendererAccessor;
+//import net.karto.mc2.dof.mixin.GameRendererAccessor;
 //?}
 
 import java.util.Arrays;
@@ -77,8 +77,8 @@ public class DofShaderManager {
             //? >=1.20.3 {
             DepthOfFieldMod.id("minecraft", "short_grass"),
             //?} else {
-            /*DepthOfFieldMod.id("minecraft", "grass"),
-            *///?}
+            //DepthOfFieldMod.id("minecraft", "grass"),
+            //?}
             DepthOfFieldMod.id("minecraft", "large_fern"),
             DepthOfFieldMod.id("minecraft", "fern")
     );
@@ -153,20 +153,20 @@ public class DofShaderManager {
         boolean isCutout   = false;
 
         CameraType cameraType = client.options.getCameraType();
-        Camera     camera     = client.gameRenderer.getMainCamera();
+        Camera     camera     = client.gameRenderer.mainCamera();
 
         //? >=26.1 {
-        /*float realFov = camera.getFov();
-        *///?} else {
-        float realFov = (float) ((GameRendererAccessor) client.gameRenderer)
+        float realFov = camera.getFov();
+        //?} else {
+        /*float realFov = (float) ((GameRendererAccessor) client.gameRenderer)
                 .invokeFov(camera, 1.0f, true);
-        //?}
+        *///?}
 
         // De la mitad de la pantalla a dirección del rayo: así los rayos salen por donde se
         // ve el recuadro, con cualquier FOV, zoom y forma de ventana
         rayScaleY = (float) Math.tan(Math.toRadians(realFov) / 2.0);
-        rayScaleX = rayScaleY * client.getMainRenderTarget().width
-                / client.getMainRenderTarget().height;
+        rayScaleX = rayScaleY * client.gameRenderer.mainRenderTarget().width
+                / client.gameRenderer.mainRenderTarget().height;
 
         float baseFov = client.options.fov().get();
 
@@ -280,11 +280,11 @@ public class DofShaderManager {
     private static float darknessAtCamera(Minecraft client) {
         // El End tiene luz de cielo máxima, pero es oscuro
         if (client.level.dimension() == Level.END) return 1.0f;
-        Camera camera = client.gameRenderer.getMainCamera();
+        Camera camera = client.gameRenderer.mainCamera();
         BlockPos pos = camera.blockPosition();
         int daylight = client.level.getBrightness(LightLayer.SKY, pos)
                 - skyDarken(client);
-        return 1.0f - Mth.clamp((daylight - 5) / 6.0f, 0.0f, 1.0f);
+        return 1.0f - Math.clamp((daylight - 5) / 6.0f, 0.0f, 1.0f);
     }
 
     // Cuánta luz le quitan al cielo la noche y la lluvia: 0 de día, 11 a medianoche
@@ -293,7 +293,7 @@ public class DofShaderManager {
         return client.level.getSkyDarken();
         //?} else {
         /*// Aquí el cliente solo lo calcula al entrar al mundo, y se queda en "de día": misma cuenta que el juego
-        float sun = 0.5f + 2.0f * Mth.clamp(
+        float sun = 0.5f + 2.0f * Math.clamp(
                 Mth.cos(client.level.getTimeOfDay(1.0f) * Mth.TWO_PI), -0.25f, 0.25f);
         float rain = 1.0f - client.level.getRainLevel(1.0f) * 5.0f / 16.0f;
         float thunder = 1.0f - client.level.getThunderLevel(1.0f) * 5.0f / 16.0f;
@@ -396,7 +396,7 @@ public class DofShaderManager {
     // La misma regla que nearAt() en dof_mask.glsl: enfocando muy cerca, la mano queda nítida
     private static float handShare() {
         float start = nearSharpDistance * 0.4f;
-        float t = Mth.clamp((HAND_DISTANCE - start) / (nearSharpDistance - start), 0.0f, 1.0f);
+        float t = Math.clamp((HAND_DISTANCE - start) / (nearSharpDistance - start), 0.0f, 1.0f);
         return smoothedHandShare * (1.0f - t * t * (3.0f - 2.0f * t));
     }
 
@@ -504,7 +504,7 @@ public class DofShaderManager {
 
         if (client.player == null) return null;
 
-        Camera cam = client.gameRenderer.getMainCamera();
+        Camera cam = client.gameRenderer.mainCamera();
         Vec3 from = cam.position();
 
         // En tercera persona el rayo sale de más atrás
@@ -542,7 +542,7 @@ public class DofShaderManager {
         List<Entity> entities = entitiesInArea(client, halfW, halfH, range, fromCamera);
 
         // A 120 FPS toca un turno por frame; con menos FPS, más, para no tardar en reaccionar
-        int turns = Mth.clamp(Math.round(frameSeconds * REFERENCE_FPS), 1, FocusGrid.PARTS);
+        int turns = Math.clamp(Math.round(frameSeconds * REFERENCE_FPS), 1, FocusGrid.PARTS);
         for (int i = 0; i < turns; i++) {
             Hit[] nearest = {null};
             grid.forEachPoint(nextAreaPart, (x, y) -> nearest[0] = Hit.closest(nearest[0],

@@ -4,17 +4,17 @@ import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 import net.karto.mc2.dof.shader.DofShaderManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** The corner marks that show the focus area on the HUD. */
 public class FocusRectOverlay {
 
-	public static void render(GuiGraphics graphics) {
+	public static void render(GuiGraphicsExtractor graphics) {
 		DofConfig config = DofConfigManager.getConfig();
 		if (!config.enabled || !config.showFocusRect || config.cursorFocus) return;
 
 		Minecraft client = Minecraft.getInstance();
-		if (client.level == null || client.screen != null) return;
+		if (client.level == null || client.gui.screen() != null) return;
 
 		int screenW = graphics.guiWidth();
 		int screenH = graphics.guiHeight();

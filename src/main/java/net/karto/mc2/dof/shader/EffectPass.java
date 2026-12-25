@@ -95,7 +95,7 @@ final class EffectPass {
 
         EffectPass composite = composite(near).define("FAR", 1).read("Blurred", "blurred_1");
         if (kawase) composite.define("KAWASE", 1).read("Soft", "far_1");
-        else composite.define("SHARE", bokeh ? 10 : 2);
+        else composite.define("SHARE", bokeh ? 10 : 5);
         passes.add(composite);
         return passes;
     }

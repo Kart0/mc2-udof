@@ -42,7 +42,8 @@ void main() {
         sum += (pointAt(p) + pointAt(-p) + pointAt(q) + pointAt(-q)) * exp(-area * 2.0);
         turn = GOLDEN_ANGLE * turn;
     }
-    fragColor = vec4(mix(center.rgb, sum.rgb / sum.a, center.a), center.a);
+    // From half strength on nothing sharp is left: mixing in more of it looked weaker than Dual Kawase
+    fragColor = vec4(mix(center.rgb, sum.rgb / sum.a, min(center.a * 2.0, 1.0)), center.a);
 #ifdef LAST
     fragColor.a = 1.0;
 #endif

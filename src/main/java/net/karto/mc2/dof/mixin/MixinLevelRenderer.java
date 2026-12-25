@@ -16,9 +16,9 @@ public class MixinLevelRenderer {
     // By then particles, clouds and weather are in the image, and the depth is still the world's:
     // the game clears it right after, for the hand
     //? >=26.2 {
-    /*@Inject(method = "render", at = @At("TAIL"))
-    *///?} else {
-    @Inject(method = "renderLevel", at = @At("TAIL"))
+    @Inject(method = "render", at = @At("TAIL"))
+    //?} else {
+    //@Inject(method = "renderLevel", at = @At("TAIL"))
     //?}
     private void mc2dof$afterEverything(CallbackInfo ci) {
         DofShaderManager.applyDof();

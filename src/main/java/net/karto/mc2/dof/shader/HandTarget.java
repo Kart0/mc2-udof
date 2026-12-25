@@ -2,13 +2,13 @@ package net.karto.mc2.dof.shader;
 
 //? >=26.3 {
 
-/*import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.GpuFormat;
 
-/^*
+/**
  * The main image with the depth of the hand, for when the game keeps them in two places. It only
  * borrows the textures: their owners create them and close them.
- ^/
+ */
 final class HandTarget extends RenderTarget {
 
     private static final HandTarget INSTANCE = new HandTarget();
@@ -27,4 +27,4 @@ final class HandTarget extends RenderTarget {
         return INSTANCE;
     }
 }
-*///?}
+//?}

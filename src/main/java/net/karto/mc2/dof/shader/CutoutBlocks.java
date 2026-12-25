@@ -1,7 +1,7 @@
 package net.karto.mc2.dof.shader;
 
 //? >=26.1 {
-/*import net.minecraft.client.Minecraft;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -9,23 +9,23 @@ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-*///?} else {
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+//?} else {
+//import net.minecraft.client.renderer.ItemBlockRenderTypes;
 //?}
 //? >=1.21.11 && <26.1 {
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+//import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 //?}
 //? <1.21.11 {
-/*import net.minecraft.client.renderer.RenderType;
-*///?}
+//import net.minecraft.client.renderer.RenderType;
+//?}
 import net.minecraft.world.level.block.state.BlockState;
 
 //? >=26.1 {
-/*import java.util.ArrayList;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-*///?}
+//?}
 
 /** The blocks with holes in their texture, such as leaves and glass. */
 final class CutoutBlocks {
@@ -34,7 +34,7 @@ final class CutoutBlocks {
     }
 
     //? >=26.1 {
-    /*// The game no longer keeps a list: each face of a model says how it is drawn. Going through a model
+    // The game no longer keeps a list: each face of a model says how it is drawn. Going through a model
     // is too much for every ray, so the answers are kept until the resource packs bring other models
     private static final Map<BlockState, Boolean> KNOWN = new IdentityHashMap<>();
     private static BlockStateModelSet knownModels;
@@ -64,14 +64,14 @@ final class CutoutBlocks {
         for (BakedQuad quad : quads) if (quad.materialInfo().layer() == ChunkSectionLayer.CUTOUT) return true;
         return false;
     }
-    *///?} else {
-    static boolean contains(BlockState state) {
+    //?} else {
+    /*static boolean contains(BlockState state) {
         var layer = ItemBlockRenderTypes.getChunkRenderType(state);
         //? >=1.21.11 {
         return layer == ChunkSectionLayer.CUTOUT;
         //?} else {
-        /*return layer == RenderType.cutout() || layer == RenderType.cutoutMipped();
-        *///?}
+        //return layer == RenderType.cutout() || layer == RenderType.cutoutMipped();
+        //?}
     }
-    //?}
+    *///?}
 }

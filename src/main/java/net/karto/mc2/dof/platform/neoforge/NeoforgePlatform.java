@@ -46,8 +46,8 @@ public class NeoforgePlatform implements Platform {
 		//? >=1.21.11 {
 		return SharedConstants.getCurrentVersion().name();
 		//?} else {
-		/^return SharedConstants.getCurrentVersion().getName();
-		^///?}
+		//return SharedConstants.getCurrentVersion().getName();
+		//?}
 	}
 
 	@Override
@@ -65,8 +65,8 @@ public class NeoforgePlatform implements Platform {
 		//? >=1.21.11 {
 		return !FMLEnvironment.isProduction();
 		//?} else {
-		/^return !FMLEnvironment.production;
-		^///?}
+		//return !FMLEnvironment.production;
+		//?}
 	}
 }
 *///?}

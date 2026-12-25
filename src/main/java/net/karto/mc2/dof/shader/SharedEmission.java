@@ -3,7 +3,7 @@ package net.karto.mc2.dof.shader;
 //? >=1.21.11 {
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.karto.mc2.dof.DepthOfFieldMod;
 import org.jetbrains.annotations.Nullable;
 

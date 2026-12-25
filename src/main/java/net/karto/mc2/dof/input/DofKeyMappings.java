@@ -18,13 +18,13 @@ public class DofKeyMappings {
 	//? >=1.21.11 {
 	public static final KeyMapping.Category CATEGORY =
 			//? neoforge {
-			/*new KeyMapping.Category(DepthOfFieldMod.id("general"));
-			*///?} else {
+			//new KeyMapping.Category(DepthOfFieldMod.id("general"));
+			//?} else {
 			KeyMapping.Category.register(DepthOfFieldMod.id("general"));
 			//?}
 	//?} else {
-	/*private static final String CATEGORY = "key.category." + DepthOfFieldMod.MOD_ID + ".general";
-	*///?}
+	//private static final String CATEGORY = "key.category." + DepthOfFieldMod.MOD_ID + ".general";
+	//?}
 
 	public static final KeyMapping TOGGLE = unbound("key.mc2dof.toggle");
 	public static final KeyMapping OPEN_CONFIG = unbound("key.mc2dof.open_config");
@@ -33,7 +33,7 @@ public class DofKeyMappings {
 	public static final List<KeyMapping> ALL = List.of(TOGGLE, OPEN_CONFIG, FOCUS_MODE);
 
 	private static KeyMapping unbound(String name) {
-		return new KeyMapping(name, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
+		return new KeyMapping(name, InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
 	}
 
 	public static void tick(Minecraft client) {
@@ -43,8 +43,8 @@ public class DofKeyMappings {
 			DofConfigManager.saveConfig();
 			if (!config.enabled) DofShaderManager.invalidate();
 		}
-		if (OPEN_CONFIG.consumeClick() && client.screen == null) {
-			client.setScreen(new DofConfigScreen(null));
+		if (OPEN_CONFIG.consumeClick() && client.gui.screen() == null) {
+			client.gui.setScreen(new DofConfigScreen(null));
 		}
 		if (FOCUS_MODE.consumeClick()) {
 			DofConfig config = DofConfigManager.getConfig();

@@ -2,13 +2,13 @@ package net.karto.mc2.dof.shader;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 //? >=26.2 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
+import com.mojang.blaze3d.systems.RenderSystem;
+//?}
 import net.karto.mc2.dof.DepthOfFieldMod;
 import net.karto.mc2.dof.config.DofConfig.DofQuality;
 //? >=26.3 {
-/*import net.karto.mc2.dof.mixin.GameRendererAccessor;
-*///?}
+import net.karto.mc2.dof.mixin.GameRendererAccessor;
+//?}
 import net.minecraft.client.Minecraft;
 
 import java.util.EnumMap;
@@ -32,8 +32,8 @@ final class EffectRunner {
             if (far.loadNext() && farAndNear.loadNext()) hand.loadNext();
         }
         //? <1.21.11 {
-        /*
-        private void close() {
+        
+        /*private void close() {
             far.close();
             farAndNear.close();
             hand.close();
@@ -51,7 +51,7 @@ final class EffectRunner {
         Effects effects = effectsOf(style);
         if (effects == null) return;
         Minecraft client = Minecraft.getInstance();
-        RenderTarget main = client.getMainRenderTarget();
+        RenderTarget main = client.gameRenderer.mainRenderTarget();
         boolean near = values.nearBlur() >= 0.002f && effects.farAndNear.isLoaded();
         draw(client, near ? effects.farAndNear : effects.far, values, main,
                 style == DofQuality.QUALITY ? SharedEmission.update(main) : SharedEmission.NO_LIGHTS);
@@ -62,26 +62,26 @@ final class EffectRunner {
         Effects effects = effectsOf(style);
         if (effects == null) return;
         Minecraft client = Minecraft.getInstance();
-        RenderTarget main = client.getMainRenderTarget();
+        RenderTarget main = client.gameRenderer.mainRenderTarget();
         //? >=26.3 {
-        /*// With a post effect of the game active, the depth of the hand goes apart and the main one keeps the world's
+        // With a post effect of the game active, the depth of the hand goes apart and the main one keeps the world's
         if (!client.gameRenderer.getAppliedPostEffects().isEmpty())
             main = HandTarget.of(main, ((GameRendererAccessor) client.gameRenderer).getHandTarget());
-        *///?}
+        //?}
         draw(client, effects.hand, values, main, SharedEmission.NO_LIGHTS);
     }
 
     private static void draw(Minecraft client, Effect effect, EffectValues values, RenderTarget main, int emissionMode) {
         if (!effect.isLoaded()) return;
         //? >=26.2 {
-        /*DepthRange depth = DepthRange.of(client.gameRenderer.getGameRenderState()
+        DepthRange depth = DepthRange.of(client.gameRenderer.gameRenderState()
                 .levelRenderState.cameraRenderState.projectionMatrix,
                 RenderSystem.getDevice().getDeviceInfo().isZZeroToOne());
-        *///?} elif >=26.1 {
-        /*DepthRange depth = DepthRange.of(client.gameRenderer.getGameRenderState()
+        //?} elif >=26.1 {
+        /*DepthRange depth = DepthRange.of(client.gameRenderer.gameRenderState()
                 .levelRenderState.cameraRenderState.projectionMatrix, false);
         *///?} else {
-        DepthRange depth = DepthRange.of(client.gameRenderer.getProjectionMatrix(70), false);
+        //DepthRange depth = DepthRange.of(client.gameRenderer.getProjectionMatrix(70), false);
         //?}
         effect.draw(main, values, depth, emissionMode);
     }

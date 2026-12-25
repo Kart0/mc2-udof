@@ -14,6 +14,33 @@ stonecutter {
 		replace("cam.getLeftVector()", "cam.leftVector()")
 		replace("cam.getUpVector()", "cam.upVector()")
 	}
+	// The code is kept with the names of the newest version, so Forge has to know them all to undo them
+	replacements.string(current.parsed >= "26.4") {
+		replace("Mth.clamp(", "Math.clamp(")
+		replace("(graphics, tickCounter) ->", "graphics ->")
+	}
+	replacements.string(current.parsed >= "26.3") {
+		replace("com.mojang.blaze3d.buffers", "com.mojang.renderpearl.api.buffers")
+		replace("com.mojang.blaze3d.textures", "com.mojang.renderpearl.api.textures")
+		replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
+	}
+	replacements.string(current.parsed >= "26.2") {
+		replace("client.screen", "client.gui.screen()")
+		replace("client.setScreen(", "client.gui.setScreen(")
+		replace("this.minecraft.setScreen(", "this.minecraft.gui.setScreen(")
+		replace("getInstance().setScreen(", "getInstance().gui.setScreen(")
+		replace("client.gameRenderer.getMainCamera()", "client.gameRenderer.mainCamera()")
+		replace("client.getMainRenderTarget()", "client.gameRenderer.mainRenderTarget()")
+		replace("getGameRenderState()", "gameRenderState()")
+	}
+	replacements.string(current.parsed >= "26.1.2") {
+		replace("GuiGraphics;", "GuiGraphicsExtractor;")
+		replace("GuiGraphics g", "GuiGraphicsExtractor g")
+		replace("public void render(", "public void extractRenderState(")
+		replace("super.render(", "super.extractRenderState(")
+		replace("public void renderBackground(", "public void extractBackground(")
+		replace("g.drawString(", "g.text(")
+	}
 }
 
 platform {

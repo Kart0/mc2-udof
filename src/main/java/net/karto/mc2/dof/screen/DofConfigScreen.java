@@ -4,8 +4,8 @@ import net.karto.mc2.dof.config.DofConfig;
 import net.karto.mc2.dof.config.DofConfigManager;
 import net.karto.mc2.dof.shader.DofShaderManager;
 //? <1.20.2 {
-/*import net.minecraft.client.gui.GuiGraphics;
-*///?}
+//import net.minecraft.client.gui.GuiGraphicsExtractor;
+//?}
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -203,7 +203,7 @@ public class DofConfigScreen extends Screen {
                 Component.literal("↺"),
                 btn -> {
                     config.focusSpeedMultiplier = DEFAULT_SPEED_MULT;
-                    this.minecraft.setScreen(new DofConfigScreen(parent));
+                    this.minecraft.gui.setScreen(new DofConfigScreen(parent));
                 }
         ).bounds(cx + 82, speedY, 18, 20).build();
         Widgets.show(speedResetBtn, Math.abs(config.focusSpeedMultiplier - DEFAULT_SPEED_MULT)
@@ -234,7 +234,7 @@ public class DofConfigScreen extends Screen {
                 Component.literal("↺"),
                 btn -> {
                     config.blurIntensity = DEFAULT_INTENSITY;
-                    this.minecraft.setScreen(new DofConfigScreen(parent));
+                    this.minecraft.gui.setScreen(new DofConfigScreen(parent));
                 }
         ).bounds(cx + 82, intensityY, 18, 20).build();
         Widgets.show(intensityResetBtn, Math.abs(config.blurIntensity - DEFAULT_INTENSITY) > 0.005f);
@@ -262,7 +262,7 @@ public class DofConfigScreen extends Screen {
         boolean inWorld = this.minecraft.level != null;
         Button calibrateBtn = Button.builder(
                 Component.translatable("config.mc2_dof.calibrate"),
-                btn -> this.minecraft.setScreen(
+                btn -> this.minecraft.gui.setScreen(
                         new FocusCalibrationScreen(this))
         ).bounds(cx - 100, y, 200, 20).build();
         calibrateBtn.active = inWorld;
@@ -278,7 +278,7 @@ public class DofConfigScreen extends Screen {
                 Component.translatable("config.mc2_dof.save"),
                 btn -> {
                     DofConfigManager.saveConfig();
-                    this.minecraft.setScreen(parent);
+                    this.minecraft.gui.setScreen(parent);
                 }
         ).bounds(cx - 100, y, 200, 20).build());
     }
@@ -290,8 +290,8 @@ public class DofConfigScreen extends Screen {
         //? >=1.21.11 {
         return CycleButton.booleanBuilder(on, off, initial);
         //?} else {
-        /*return CycleButton.booleanBuilder(on, off).withInitialValue(initial);
-        *///?}
+        //return CycleButton.booleanBuilder(on, off).withInitialValue(initial);
+        //?}
     }
 
     private static <T> CycleButton.Builder<T> cycleButton(T[] values, Function<T, Component> text,
@@ -309,7 +309,7 @@ public class DofConfigScreen extends Screen {
         int fixed     = ROW_HEIGHT + SAVE_GAP;
         int available = this.height - 2 * MARGIN;
 
-        rowStep = Mth.clamp((available - fixed) / steps, ROW_HEIGHT, MAX_ROW_STEP);
+        rowStep = Math.clamp((available - fixed) / steps, ROW_HEIGHT, MAX_ROW_STEP);
 
         int menuHeight = steps * rowStep + fixed;
         topY = Math.max(0, (this.height - menuHeight) / 2);
@@ -389,15 +389,15 @@ public class DofConfigScreen extends Screen {
     //? <1.20.2 {
     /*// Aquí el juego todavía no dibuja el fondo por su cuenta
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
     *///?}
 
     @Override
     public void onClose() {
         DofConfigManager.saveConfig();
-        this.minecraft.setScreen(parent);
+        this.minecraft.gui.setScreen(parent);
     }
 }

@@ -10,20 +10,20 @@ import org.slf4j.LoggerFactory;
 import net.karto.mc2.dof.platform.fabric.FabricPlatform;
 //?}
 //? neoforge {
-/*import net.karto.mc2.dof.platform.neoforge.NeoforgePlatform;
-*///?}
+//import net.karto.mc2.dof.platform.neoforge.NeoforgePlatform;
+//?}
 //? forge {
-/*import net.karto.mc2.dof.platform.forge.ForgePlatform;
-*///?}
+//import net.karto.mc2.dof.platform.forge.ForgePlatform;
+//?}
 
 /**
  * Shared entry point. Everything that needs a loader's own API lives in {@code platform/<loader>}.
  */
 public class DepthOfFieldMod {
 
-	public static final String MOD_ID = /*$ mod_id*/ "dof";
-	public static final String MOD_VERSION = /*$ mod_version*/ "3.0.0";
-	public static final String MOD_FRIENDLY_NAME = /*$ mod_name*/ "MC2 - Universal Depth of Field";
+	public static final String MOD_ID = /*$ mod_id*/"dof";
+	public static final String MOD_VERSION = /*$ mod_version*/"3.0.0";
+	public static final String MOD_FRIENDLY_NAME = /*$ mod_name*/"MC2 - Universal Depth of Field";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	private static final Platform PLATFORM = createPlatformInstance();
@@ -42,11 +42,11 @@ public class DepthOfFieldMod {
 		return new FabricPlatform();
 		//?}
 		//? neoforge {
-		/*return new NeoforgePlatform();
-		*///?}
+		//return new NeoforgePlatform();
+		//?}
 		//? forge {
-		/*return new ForgePlatform();
-		*///?}
+		//return new ForgePlatform();
+		//?}
 	}
 
 	public static Identifier id(String path) {
@@ -57,7 +57,7 @@ public class DepthOfFieldMod {
 		//? >=1.21 {
 		return Identifier.fromNamespaceAndPath(namespace, path);
 		//?} else {
-		/*return new Identifier(namespace, path);
-		*///?}
+		//return new Identifier(namespace, path);
+		//?}
 	}
 }

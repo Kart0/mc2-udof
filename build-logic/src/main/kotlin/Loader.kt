@@ -95,7 +95,8 @@ sealed class Loader(val id: String) {
 			addDeps(ctx.extension.dependencies.optional, "optional")
 			addDeps(ctx.extension.dependencies.incompatible, "incompatible")
 
-			// NeoForge 26.2 renamed it, and warns the player when it finds the old name
+			// NeoForge 26.2 split it in two, the icon of the list and the banner over the description, and
+			// warns about the old name
 			val icon = "assets/icon.png"
 			val newIconName = ctx.stonecutter.current.parsed >= "26.2"
 
@@ -112,6 +113,7 @@ sealed class Loader(val id: String) {
 						modUrl = ctx.homepageUrl,
 						logoFile = icon.takeUnless { newIconName },
 						iconFile = icon.takeIf { newIconName },
+						bannerFile = icon.takeIf { newIconName },
 						authors = ctx.authors.joinToString(", "),
 						credits = "${ctx.authors.joinToString(", ")} Contributors: ${ctx.contributors.joinToString(", ")}",
 						description = ctx.description
